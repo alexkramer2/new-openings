@@ -1,0 +1,311 @@
+/* Soft UI ("neumorphism") theme for the website, loaded after site.css.
+   Matches the extension popup's theme (popup/theme-soft.css): one light gray
+   for everything, shapes raised (light shadow top-left, dark bottom-right) or
+   pressed in. To go back to the original look, remove this file's <link> in
+   each page. */
+
+:root {
+  --soft-bg: #f0f0f0;
+  --soft-light: rgba(255, 255, 255, 1);
+  --soft-dark: rgba(174, 174, 174, 0.5);
+
+  --raised: -8px -8px 18px var(--soft-light), 8px 8px 18px var(--soft-dark);
+  --raised-small: -4px -4px 10px var(--soft-light), 4px 4px 10px var(--soft-dark);
+  --pressed: inset -5px -5px 10px var(--soft-light), inset 5px 5px 10px var(--soft-dark);
+  --pressed-small: inset -2px -2px 5px var(--soft-light), inset 2px 2px 5px var(--soft-dark);
+
+  --card-bg: var(--soft-bg);
+  --line: #d6d6d6;
+}
+
+html,
+body {
+  background: var(--soft-bg);
+}
+
+/* ---------- Left menu: the current page is a pressed-in pill ---------- */
+
+.menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu__link {
+  width: fit-content;
+  padding: 4px 22px;
+  border-radius: 999px;
+  transition: box-shadow 140ms ease, color 140ms ease;
+}
+
+a.menu__link:hover {
+  color: var(--text);
+}
+
+.menu__link.is-current {
+  box-shadow: var(--pressed);
+}
+
+/* the black bar is replaced by the pressed-in pill */
+.menu__link.is-current::before {
+  display: none;
+}
+
+.account {
+  padding-left: 22px;
+}
+
+.account__signout {
+  padding: 8px 18px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.account__signout:hover {
+  box-shadow: var(--pressed-small);
+}
+
+/* ---------- Saved Jobs: filters ---------- */
+
+.filters {
+  gap: 22px;
+}
+
+.filter select,
+.filter.filter--toggle {
+  background-color: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  color: var(--text-muted);
+  transition: box-shadow 140ms ease;
+}
+
+.filter select {
+  padding-left: 18px;
+}
+
+.filter:not(.filter--toggle)::after {
+  right: 18px;
+}
+
+.filter select:hover,
+.filter--toggle:hover {
+  box-shadow: var(--pressed-small);
+}
+
+/* a filter that's narrowing the list stays pressed in, tinted blue */
+.filter select.is-on,
+.filter--toggle[aria-pressed="true"] {
+  background-color: var(--blue-bg);
+  box-shadow: var(--pressed-small);
+  color: var(--text);
+}
+
+/* ---------- Job cards ---------- */
+
+.grid {
+  gap: 32px 25px; /* columns stay 25px apart so 4 still fit */
+  margin-top: 40px;
+}
+
+.card {
+  padding: 12px 12px 13px 14px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: var(--raised);
+}
+
+.card__remove {
+  top: 9px;
+  right: 9px;
+  width: 18px;
+  height: 18px;
+  background: var(--soft-bg);
+  box-shadow: var(--raised-small);
+}
+
+.card__remove:hover {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+}
+
+.card__tags {
+  gap: 5px;
+  margin-right: 22px;
+}
+
+.tag {
+  height: 16px;
+  padding: 1px 7px 0;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+  line-height: 14px;
+}
+
+.tag--unknown {
+  background: var(--soft-bg);
+}
+
+.card__title {
+  margin-top: 9px;
+}
+
+/* match: a raised dial with the colored arc around it (same as the popup) */
+.match {
+  border-radius: 50%;
+  background: var(--soft-bg);
+  box-shadow: var(--raised-small);
+}
+
+.match__bg {
+  fill: transparent;
+  stroke: none;
+}
+
+.match__arc {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.match__percent {
+  color: var(--text);
+}
+
+/* "Applied" bar: a small raised green pill above the card */
+.card__applied {
+  left: 14px;
+  right: auto;
+  top: -11px;
+  gap: 10px;
+  height: 18px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  font-size: 9px;
+}
+
+.card__undo {
+  font-size: 9px;
+}
+
+/* the "No jobs added to list" card: a pressed-in well */
+.card--empty {
+  box-shadow: var(--pressed);
+}
+
+/* ---------- Uploads ---------- */
+
+.upload,
+.links {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 32px;
+  box-shadow: var(--raised);
+}
+
+.upload {
+  transition: box-shadow 160ms ease;
+}
+
+.upload:hover,
+.upload.is-dragging {
+  box-shadow: var(--pressed);
+}
+
+/* the upload icon sits in a raised round button */
+.upload__icon {
+  border-radius: 50%;
+  box-shadow: var(--raised-small);
+}
+
+.link__button,
+.upload__remove {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.link__button:hover,
+.upload__remove:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.link__form input {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+}
+
+.link__form input:focus {
+  box-shadow: var(--pressed-small), 0 0 0 2px var(--blue);
+}
+
+.link__form button {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.link__form button:hover {
+  box-shadow: var(--pressed-small);
+}
+
+/* ---------- Settings ---------- */
+
+.setting {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 32px;
+  box-shadow: var(--raised);
+}
+
+.setting__button {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.setting__button:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.setting__button--danger:hover {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+}
+
+.profile__photo {
+  border: 0;
+  box-shadow: var(--raised-small);
+}
+
+/* ---------- Sign-in page ---------- */
+
+.signin__logo {
+  padding: 14px;
+  border-radius: 32px;
+  box-shadow: var(--raised);
+  box-sizing: content-box;
+}
+
+.signin__perks {
+  border: 0;
+  border-radius: 32px;
+  box-shadow: var(--pressed);
+}
+
+/* keeps Google's own button look (their rules), just as a pill */
+.google-button {
+  border-radius: 999px;
+}

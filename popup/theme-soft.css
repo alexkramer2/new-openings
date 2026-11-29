@@ -1,0 +1,297 @@
+/* Soft UI ("neumorphism") theme for the popup, loaded after popup.css.
+   Everything is the same light gray as the background; shapes are raised
+   (light shadow top-left, dark bottom-right) or pressed in (the same shadows
+   inside). To go back to the original look, remove this file's <link> in
+   popup.html. */
+
+:root {
+  --soft-bg: #f0f0f0;
+  --soft-light: rgba(255, 255, 255, 1);
+  --soft-dark: rgba(174, 174, 174, 0.5);
+
+  --raised: -4px -4px 9px var(--soft-light), 4px 4px 9px var(--soft-dark);
+  --raised-small: -2px -2px 5px var(--soft-light), 2px 2px 5px var(--soft-dark);
+  --pressed: inset -3px -3px 6px var(--soft-light), inset 3px 3px 6px var(--soft-dark);
+  --pressed-small: inset -1.5px -1.5px 3px var(--soft-light), inset 1.5px 1.5px 3px var(--soft-dark);
+
+  --card-bg: var(--soft-bg);
+  --line: #cfcfcf;
+}
+
+body {
+  background: var(--soft-bg);
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  padding: 22px 22px 4px 24px;
+}
+
+/* the hairline divider doesn't fit this style; space does the job */
+.header__divider {
+  display: none;
+}
+
+.header__title {
+  letter-spacing: 0.01em;
+}
+
+.header__actions {
+  gap: 10px;
+}
+
+/* round raised buttons: grid icon, ⚙, back arrow */
+.header__saved,
+.header__settings,
+.header__back {
+  width: 28px;
+  height: 28px;
+  background: var(--soft-bg);
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.header__back {
+  margin-left: -2px;
+}
+
+.header__saved:hover,
+.header__settings:hover,
+.header__back:hover {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+}
+
+.header__row--sub {
+  gap: 10px;
+}
+
+/* ---------- Full-Time / Internship / Any: a pressed-in track with a raised pill ---------- */
+
+.type-filter {
+  display: flex;
+  width: fit-content;
+  gap: 2px;
+  margin: 10px 0 0 19px;
+  padding: 3px;
+  background: var(--soft-bg);
+  border-radius: 999px;
+  box-shadow: var(--pressed);
+}
+
+.type-filter__option {
+  width: 68px;
+  height: 22px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: #7d7777;
+  transition: box-shadow 140ms ease, color 140ms ease;
+}
+
+.type-filter__option:hover {
+  color: var(--text);
+}
+
+.type-filter__option[aria-checked="true"] {
+  background: var(--soft-bg);
+  box-shadow: var(--raised-small);
+  color: var(--text);
+}
+
+/* ---------- Job list and cards ---------- */
+
+.list {
+  gap: 16px;
+  padding: 16px 18px 18px;
+}
+
+.card {
+  padding: 12px 12px 13px 14px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--raised);
+}
+
+.card__clear {
+  top: 9px;
+  right: 9px;
+  width: 18px;
+  height: 18px;
+  background: var(--soft-bg);
+  box-shadow: var(--raised-small);
+}
+
+.card__clear:hover {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+}
+
+/* tags: small pills, color still means fits / doesn't fit / not listed */
+.card__tags {
+  gap: 5px;
+  margin-right: 22px;
+}
+
+.tag {
+  height: 16px;
+  padding: 1px 7px 0;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+  line-height: 14px;
+}
+
+.tag--unknown {
+  background: var(--soft-bg);
+  color: #8c8585;
+}
+
+.card__title {
+  margin-top: 9px;
+}
+
+.card__body {
+  margin-top: 8px;
+}
+
+/* match: a raised dial with the colored arc around it */
+.match {
+  border-radius: 50%;
+  background: var(--soft-bg);
+  box-shadow: var(--raised);
+}
+
+.match__bg {
+  fill: transparent;
+  stroke: none;
+}
+
+.match__arc {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.match__percent {
+  color: var(--text);
+}
+
+/* Add to List: raised pill; pressed in once saved */
+.card__add {
+  height: 24px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  color: var(--text);
+  transition: box-shadow 140ms ease;
+}
+
+.card__add:hover {
+  box-shadow: var(--pressed-small);
+  filter: none;
+}
+
+.card__add.is-saved {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+  color: #2f7a14;
+}
+
+/* ---------- Settings menu ---------- */
+
+.menu {
+  gap: 14px;
+  padding: 16px 18px 22px;
+}
+
+.menu__item {
+  padding: 12px 14px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--raised);
+  transition: box-shadow 140ms ease;
+}
+
+.menu__item:hover {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--pressed);
+}
+
+/* ---------- Job Sources ---------- */
+
+.sources {
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.source {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--raised);
+}
+
+.source__field input {
+  height: 22px;
+  padding: 0 9px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+}
+
+.source__check {
+  height: 28px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  color: var(--text);
+}
+
+.source__check:hover {
+  box-shadow: var(--pressed-small);
+}
+
+/* ---------- Sign-in prompt ---------- */
+
+.signin__logo {
+  padding: 8px;
+  border-radius: 18px;
+  box-shadow: var(--raised);
+  box-sizing: content-box;
+}
+
+.signin__title {
+  margin-top: 16px;
+}
+
+.signin__job {
+  padding: 4px 10px;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+}
+
+/* keeps Google's own button look (their rules), just as a pill */
+.google-button {
+  border-radius: 999px;
+}
+
+/* ---------- Empty state: a pressed-in well ---------- */
+
+.empty {
+  margin: 4px 2px;
+  border-radius: 20px;
+  box-shadow: var(--pressed);
+}
+
+.view > .empty {
+  margin: 16px 18px 22px;
+}
