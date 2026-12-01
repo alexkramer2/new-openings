@@ -27,8 +27,9 @@ async function loadSaved() {
   if (DEMO) return params.has("empty") ? [] : SAMPLE_SAVED_JOBS;
   const query = (columns) =>
     supabase.from("saved_jobs").select(columns).order("saved_at", { ascending: false });
-  let { data, error } = await query("id, job, saved_at, status, applied_at");
-  // Before the Applied columns exist in the database, load without them.
+  let { data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at");
+  // Before newer columns exist in the database, load without them.
+  if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at"));
   if (error) ({ data, error } = await query("id, job, saved_at"));
   if (error) {
     loadError = "Your saved jobs couldn’t load. Refresh the page to try again.";
@@ -39,8 +40,24 @@ async function loadSaved() {
     rowId: row.id,
     savedAt: row.saved_at,
     status: row.status ?? "saved",
-    appliedAt: row.applied_at ?? null
+    appliedAt: row.applied_at ?? null,
+    pinned: Boolean(row.pinned),
+    pinnedAt: row.pinned_at ?? null
   }));
+}
+
+// Pin / unpin: pinned jobs show first, newest pin first.
+async function setPinned(job, pinned) {
+  const previous = { pinned: job.pinned, pinnedAt: job.pinnedAt };
+  job.pinned = pinned;
+  job.pinnedAt = pinned ? new Date().toISOString() : null;
+  if (DEMO || !job.rowId) return true;
+  const { error } = await supabase
+    .from("saved_jobs")
+    .update({ pinned, pinned_at: job.pinnedAt })
+    .eq("id", job.rowId);
+  if (error) Object.assign(job, previous);
+  return !error;
 }
 
 // Mark Applied / Undo: "applied" or back to "saved" (to apply).
@@ -126,6 +143,30 @@ function renderCard(job, index) {
     render(); // updates the counts, filters and order
   };
   mark.addEventListener("click", () => changeStatus(mark, "applied"));
+
+  // Pin: a round tack button beside Mark Applied; pinned jobs move to the top
+  // and get a thin "Pinned" line.
+  const pin = card.querySelector(".card__pin");
+  card.querySelector(".card__pinned").hidden = !job.pinned;
+  card.classList.toggle("is-pinned", Boolean(job.pinned));
+  pin.setAttribute("aria-pressed", String(Boolean(job.pinned)));
+  pin.title = job.pinned ? "Unpin" : "Pin to the top";
+  pin.setAttribute("aria-label", `${job.pinned ? "Unpin" : "Pin"} ${job.title}`);
+  pin.addEventListener("click", async () => {
+    pin.disabled = true;
+    const ok = await setPinned(job, !job.pinned);
+    pin.disabled = false;
+    if (!ok) {
+      pin.title = "Couldn’t pin. Try again.";
+      return;
+    }
+    render();
+    // keep keyboard focus on the same job's pin after it moves
+    [...grid.querySelectorAll(".card")]
+      .find((c) => c.querySelector(".card__title")?.textContent === (job.title ?? ""))
+      ?.querySelector(".card__pin")
+      ?.focus();
+  });
   const undo = card.querySelector(".card__undo");
   undo.setAttribute("aria-label", `Undo applied for ${job.title}`);
   undo.addEventListener("click", () => changeStatus(undo, "saved"));
@@ -281,6 +322,9 @@ function render() {
     // Meets My Pay: the pay tag was green (fits the quiz's minimum) when saved.
     .filter(({ job }) => !filters.meetsPay || job.fits?.pay === true)
     .sort(SORTS[filters.sort] ?? SORTS.match)
+    // pinned jobs always come first (newest pin first), whatever the sort
+    .sort((a, b) => Number(Boolean(b.job.pinned)) - Number(Boolean(a.job.pinned)) ||
+      (a.job.pinned ? (b.job.pinnedAt ?? "").localeCompare(a.job.pinnedAt ?? "") : 0))
     .map(({ job }) => job);
   grid.replaceChildren(...(jobs.length ? jobs.map(renderCard) : [renderEmpty()]));
   renderProgress();

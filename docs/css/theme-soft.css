@@ -515,3 +515,25 @@ a.menu__link:hover {
 .contact {
   border-bottom-color: #e2e2e2;
 }
+
+/* Pin button: raised; pressed in (and a shade darker) while pinned */
+.card__pin {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.card__pin:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.card__pin[aria-pressed="true"] {
+  background: #e2e2e2;
+  box-shadow: var(--pressed-small);
+}
+
+.card__pinned {
+  background: #dcdcdc;
+  color: #4a4444;
+}

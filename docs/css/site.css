@@ -314,6 +314,98 @@ a.menu__link:focus-visible {
   top: 31px;
 }
 
+/* Pinned: a thin gray line across the top of the card */
+.card.is-pinned {
+  overflow: hidden;
+}
+
+.card__pinned {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 14px;
+  background: #e4e2e2;
+  color: var(--text-muted);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card__pinned[hidden] {
+  display: none;
+}
+
+/* pinned cards start a little lower to make room for the line */
+.grid .card.is-pinned {
+  padding-top: 20px;
+}
+
+.grid .card.is-pinned .match {
+  top: 72px;
+}
+
+.grid .card.is-pinned .card__remove {
+  top: 19px;
+}
+
+/* pinned and applied: the green Applied banner sits under the Pinned line */
+.card.is-pinned .card__applied {
+  top: 14px;
+}
+
+.grid .card.is-pinned.is-applied {
+  padding-top: 44px;
+}
+
+.grid .card.is-pinned.is-applied .match {
+  top: 96px;
+}
+
+.grid .card.is-pinned.is-applied .card__remove {
+  top: 43px;
+}
+
+/* the round tack button, right of Mark Applied (or in its spot once applied) */
+.card__pin {
+  position: absolute;
+  left: 132px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 0.5px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.card.is-applied .card__pin {
+  left: 14px;
+}
+
+.card__pin:hover {
+  border-color: var(--pick-line);
+  color: var(--text);
+}
+
+.card__pin[aria-pressed="true"] {
+  background: var(--pick-bg);
+  color: var(--text);
+}
+
+.card__pin:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
 /* Undo: in the middle of the card, only while hovering (or tabbing to it) */
 .card__undo {
   position: absolute;
@@ -472,14 +564,14 @@ a.menu__link:focus-visible {
 }
 
 /* applied jobs fade back so the ones still to apply stand out */
-.card.is-applied > :not(.card__applied, .card__undo, .card__info-button, .card__people-button) {
+.card.is-applied > :not(.card__applied, .card__undo, .card__info-button, .card__people-button, .card__pin, .card__pinned) {
   opacity: 0.55;
   transition: opacity 160ms ease;
 }
 
 /* on hover the card stays faded a little so Undo stands out in the middle */
-.card.is-applied:hover > :not(.card__applied, .card__undo, .card__info-button, .card__people-button),
-.card.is-applied:focus-within > :not(.card__applied, .card__undo, .card__info-button, .card__people-button) {
+.card.is-applied:hover > :not(.card__applied, .card__undo, .card__info-button, .card__people-button, .card__pin, .card__pinned),
+.card.is-applied:focus-within > :not(.card__applied, .card__undo, .card__info-button, .card__people-button, .card__pin, .card__pinned) {
   opacity: 0.35;
 }
 

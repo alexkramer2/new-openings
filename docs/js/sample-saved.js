@@ -62,7 +62,9 @@ export const SAMPLE_SAVED_JOBS = [
       "Plan and run usability tests, synthesize interview findings, and share insights with product designers. Great fit for students in HCI, psychology, or design programs.",
     url: null,
     match: 78,
-    fits: { type: true, field: true, setting: true, pay: null }
+    fits: { type: true, field: true, setting: true, pay: null },
+    pinned: true,
+    pinnedAt: "2026-11-30T12:00:00Z"
   },
   {
     id: "sample-northwind-junior-designer",
