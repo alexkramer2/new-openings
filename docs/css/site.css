@@ -1442,6 +1442,64 @@ a.menu__link:focus-visible {
   outline-offset: 1px;
 }
 
+/* Privacy policy */
+
+.policy {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 72px 24px 96px;
+  color: var(--text-muted);
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.policy h1 {
+  margin: 24px 0 4px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 48px;
+  font-weight: 400;
+}
+
+.policy h2 {
+  margin: 40px 0 8px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.policy p,
+.policy ul {
+  margin: 0 0 12px;
+}
+
+.policy ul {
+  padding-left: 24px;
+}
+
+.policy strong {
+  color: var(--text);
+  font-weight: 400;
+}
+
+.policy a {
+  color: var(--text);
+}
+
+.policy__date {
+  color: var(--text-upcoming);
+  font-size: 16px;
+}
+
+.policy__back {
+  font-size: 16px;
+}
+
+.signin__fine a {
+  color: inherit;
+}
+
 /* Narrow windows: menu goes across the top */
 
 @media (max-width: 760px) {
