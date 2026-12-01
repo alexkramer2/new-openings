@@ -144,6 +144,7 @@
               <circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
               <path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
             </svg>
+            <span class="card__people-count" hidden></span>
           </button>
           <button class="card__info-button" type="button" aria-expanded="false">Info</button>
           </div>
@@ -151,8 +152,27 @@
 
         <!-- People: LinkedIn searches for contacts at the company, over the card -->
         <div class="card__about card__people" hidden>
-          <p class="card__about-title"></p>
-          <ul class="people"></ul>
+          <div class="people__head">
+            <p class="card__about-title"></p>
+            <button class="people__add" type="button">+ Add Contact</button>
+          </div>
+          <div class="people__scroll">
+            <!-- people you saved for this job -->
+            <ul class="contacts"></ul>
+            <form class="contact-form" hidden>
+              <input name="name" type="text" placeholder="Name" aria-label="Name" required maxlength="120" />
+              <input name="title" type="text" placeholder="Title or relation (like Recruiter, KU alum)" aria-label="Title" maxlength="160" />
+              <input name="url" type="text" inputmode="url" autocomplete="off" placeholder="LinkedIn link" aria-label="LinkedIn link" maxlength="400" />
+              <div class="contact-form__buttons">
+                <button class="contact-form__save" type="submit">Save</button>
+                <button class="contact-form__cancel" type="button">Cancel</button>
+              </div>
+              <p class="contact-form__status" role="status"></p>
+            </form>
+            <!-- suggestions: LinkedIn searches, styled like contacts -->
+            <p class="people__section">Suggested on LinkedIn</p>
+            <ul class="people contacts contacts--suggested"></ul>
+          </div>
           <button class="card__about-close" type="button">Close</button>
         </div>
 

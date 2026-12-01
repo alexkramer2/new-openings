@@ -1355,16 +1355,225 @@ a.menu__link:focus-visible {
   outline-offset: 1px;
 }
 
-/* the People panel: a list of LinkedIn links */
+/* number of saved contacts, on the person icon */
+.card__people-button {
+  position: absolute;
+}
+
+.card__people-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  background: var(--text);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.card__people-count[hidden] {
+  display: none;
+}
+
+/* the People panel: saved contacts, then LinkedIn searches */
+.people__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.people__head .card__about-title {
+  margin: 0;
+}
+
+.people__add,
+.contact-form__save,
+.contact-form__cancel {
+  flex: none;
+  height: 22px;
+  padding: 0 10px;
+  background: var(--card-bg);
+  border: 0.5px solid var(--line);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.people__add[hidden] {
+  display: none;
+}
+
+.people__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.contacts:empty {
+  display: none;
+}
+
+.contact {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* three levels: name (largest, black), title/company (smaller, gray),
+   link (smallest, lighter gray with an arrow) */
+.contact__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contact__text strong {
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.contact__text span {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.contact__text .people__link {
+  justify-content: flex-start;
+  margin-top: 4px;
+  overflow: hidden;
+  color: #8c8585;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact__text .people__link:hover {
+  color: var(--text);
+}
+
+/* suggestions look like contacts; the last one has no divider */
+.contacts--suggested {
+  margin-bottom: 0;
+}
+
+.contacts--suggested .contact:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.contact--suggested.is-missing strong,
+.contact--suggested.is-missing span {
+  color: var(--text-upcoming);
+}
+
+/* a little space between your contacts and the suggestions */
+.contacts:not(:empty) + .contact-form + .people__section,
+.contacts:not(:empty) ~ .people__section {
+  margin-top: 10px;
+}
+
+.contact__remove {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.contact__remove:hover {
+  color: var(--text);
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.contact-form[hidden] {
+  display: none;
+}
+
+.contact-form input {
+  height: 24px;
+  padding: 0 9px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.contact-form input:focus {
+  border-color: var(--text-muted);
+  outline: none;
+}
+
+.contact-form__buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px; /* room between the link box and Save / Cancel */
+}
+
+.contact-form__status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.contact-form__status:empty {
+  display: none;
+}
+
+.people__section {
+  margin: 0 0 5px;
+  color: var(--text-upcoming);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
 .people {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 7px;
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
+}
+
+.people__add:focus-visible,
+.contact-form button:focus-visible,
+.contact__remove:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
 }
 
 .people__link {
@@ -1453,7 +1662,8 @@ a.menu__link:focus-visible {
 
 /* applied cards: the description panel shows at full strength */
 .card.is-applied.is-showing-info > *,
-.card.is-applied.is-showing-info:hover > * {
+.card.is-applied.is-showing-info:hover > *,
+.card.is-applied.is-showing-info:focus-within > * {
   opacity: 1;
 }
 

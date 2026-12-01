@@ -329,32 +329,6 @@ typeSelect.addEventListener("change", () => {
   render();
 });
 
-// ---------- Start: check sign-in, then load the list ----------
-
-syncFilter();
-
-let signedIn = false;
-if (!DEMO) {
-  const { data } = await supabase.auth.getSession();
-  signedIn = Boolean(data.session);
-  if (!signedIn) {
-    location.replace("signin.html");
-  } else {
-    document.getElementById("account").hidden = false;
-    document.getElementById("account-name").textContent = displayName(data.session.user);
-    document.getElementById("sign-out").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      location.replace("signin.html");
-    });
-  }
-}
-
-if (DEMO || signedIn) {
-  school = await loadSchool();
-  savedJobs = await loadSaved();
-  syncControls();
-  render();
-}
 
 // Info: the description is hidden on the card; Info shows it over the card.
 function setUpInfo(card, job) {
@@ -386,23 +360,109 @@ function linkedInPeople(keywords) {
   return `https://www.linkedin.com/search/results/people/?${new URLSearchParams({ keywords })}`;
 }
 
+// Suggested on LinkedIn: each reads like a contact (who, why, link).
 function peopleLinks(job) {
   const company = (job.company ?? "").trim();
   const field = (job.field ?? "").trim();
-  const links = [];
-  if (field) links.push({ label: `${field} people at ${company}`, url: linkedInPeople(`${field} ${company}`) });
-  links.push({ label: `Recruiters at ${company}`, url: linkedInPeople(`recruiter ${company}`) });
-  if (school) links.push({ label: `${school} alumni at ${company}`, url: linkedInPeople(`${company} ${school}`) });
-  else links.push({ label: "Alumni from your school", note: "Add your school in the quiz to see this." });
-  links.push({ label: `Everyone at ${company}`, url: linkedInPeople(company) });
+  const links = [
+    {
+      who: `Recruiters at ${company}`,
+      why: "They hire for roles like this one",
+      url: linkedInPeople(`recruiter ${company}`)
+    }
+  ];
+  if (field) {
+    links.push({
+      who: `${field} people at ${company}`,
+      why: "Ask what the team and the work are like",
+      url: linkedInPeople(`${field} ${company}`)
+    });
+  }
+  links.push(
+    school
+      ? {
+          who: `${school} alumni at ${company}`,
+          why: "A shared school makes an easy first message",
+          url: linkedInPeople(`${company} ${school}`)
+        }
+      : { who: "Alumni from your school", why: "Add your school in the quiz to see this" }
+  );
+  links.push({ who: `Everyone at ${company}`, why: "Browse the whole company", url: linkedInPeople(company) });
   return links;
+}
+
+// Saved contacts, by job id. In ?demo they live only in memory.
+const contactsByJob = new Map();
+const SAMPLE_CONTACTS = [
+  {
+    id: "sample-contact-1",
+    job_id: "sample-garmin-ui-designer-1",
+    name: "Jordan Lee",
+    title: "UX Design Lead",
+    url: "https://www.linkedin.com/in/example"
+  }
+];
+
+async function loadContacts() {
+  const rows = DEMO
+    ? SAMPLE_CONTACTS
+    : ((await supabase.from("contacts").select("id, job_id, name, title, url").order("created_at")).data ?? []);
+  for (const row of rows) {
+    if (!contactsByJob.has(row.job_id)) contactsByJob.set(row.job_id, []);
+    contactsByJob.get(row.job_id).push(row);
+  }
+}
+
+async function addContact(jobId, contact) {
+  let row = { ...contact, id: `local-${Date.now()}`, job_id: jobId };
+  if (!DEMO) {
+    const { data, error } = await supabase
+      .from("contacts")
+      .insert({ job_id: jobId, ...contact })
+      .select("id, job_id, name, title, url")
+      .single();
+    if (error) return null;
+    row = data;
+  }
+  if (!contactsByJob.has(jobId)) contactsByJob.set(jobId, []);
+  contactsByJob.get(jobId).push(row);
+  return row;
+}
+
+async function removeContact(jobId, contact) {
+  if (!DEMO) {
+    const { error } = await supabase.from("contacts").delete().eq("id", contact.id);
+    if (error) return false;
+  }
+  contactsByJob.set(jobId, (contactsByJob.get(jobId) ?? []).filter((c) => c !== contact));
+  return true;
+}
+
+// "linkedin.com/in/jane" → "https://linkedin.com/in/jane"; anything else that
+// isn't a web link is dropped.
+function cleanUrl(url) {
+  const trimmed = url.trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+  try {
+    const parsed = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    // a real web address: http(s) and a host with a dot, like linkedin.com
+    const ok = /^https?:$/.test(parsed.protocol) && /^[^.]+\.[^.]/.test(parsed.hostname);
+    return ok ? parsed.href : null;
+  } catch {
+    return null;
+  }
 }
 
 function setUpPeople(card, job) {
   const button = card.querySelector(".card__people-button");
+  const count = button.querySelector(".card__people-count");
   const panel = card.querySelector(".card__people");
   const close = panel.querySelector(".card__about-close");
-  const list = panel.querySelector(".people");
+  const contactList = panel.querySelector(".contacts");
+  const searchList = panel.querySelector(".people");
+  const addButton = panel.querySelector(".people__add");
+  const form = panel.querySelector(".contact-form");
+  const formStatus = form.querySelector(".contact-form__status");
   button.setAttribute("aria-label", `People to reach out to at ${job.company}`);
   if (!job.company) {
     button.hidden = true;
@@ -410,31 +470,125 @@ function setUpPeople(card, job) {
   }
   panel.querySelector(".card__about-title").textContent = `People at ${job.company}`;
 
-  const fill = () => {
-    list.replaceChildren(
-      ...peopleLinks(job).map((item) => {
+  // the little number on the person icon
+  const showCount = () => {
+    const n = (contactsByJob.get(job.id) ?? []).length;
+    count.hidden = !n;
+    count.textContent = String(n);
+  };
+
+  const fillContacts = () => {
+    const contacts = contactsByJob.get(job.id) ?? [];
+    contactList.replaceChildren(
+      ...contacts.map((contact) => {
         const li = document.createElement("li");
-        if (item.url) {
-          const a = Object.assign(document.createElement("a"), {
-            className: "people__link",
-            href: item.url,
-            target: "_blank",
-            rel: "noopener",
-            textContent: item.label
-          });
-          li.append(a);
-        } else {
-          li.className = "people__missing";
-          li.append(Object.assign(document.createElement("span"), { textContent: item.label }));
-          li.append(Object.assign(document.createElement("small"), { textContent: item.note }));
+        li.className = "contact";
+        const text = document.createElement("div");
+        text.className = "contact__text";
+        text.append(Object.assign(document.createElement("strong"), { textContent: contact.name }));
+        text.append(
+          Object.assign(document.createElement("span"), {
+            textContent: [contact.title, job.company].filter(Boolean).join(" · ")
+          })
+        );
+        if (contact.url) {
+          text.append(
+            Object.assign(document.createElement("a"), {
+              className: "people__link",
+              href: contact.url,
+              target: "_blank",
+              rel: "noopener",
+              textContent: contact.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+            })
+          );
         }
+        const remove = Object.assign(document.createElement("button"), {
+          className: "contact__remove",
+          type: "button",
+          textContent: "×",
+          title: "Remove contact"
+        });
+        remove.setAttribute("aria-label", `Remove ${contact.name}`);
+        remove.addEventListener("click", async () => {
+          if (await removeContact(job.id, contact)) {
+            fillContacts();
+            showCount();
+          }
+        });
+        li.append(text, remove);
         return li;
       })
     );
   };
 
+  const fillSearches = () => {
+    searchList.replaceChildren(
+      ...peopleLinks(job).map((item) => {
+        const li = document.createElement("li");
+        li.className = item.url ? "contact contact--suggested" : "contact contact--suggested is-missing";
+        const text = document.createElement("div");
+        text.className = "contact__text";
+        text.append(Object.assign(document.createElement("strong"), { textContent: item.who }));
+        text.append(Object.assign(document.createElement("span"), { textContent: item.why }));
+        if (item.url) {
+          text.append(
+            Object.assign(document.createElement("a"), {
+              className: "people__link",
+              href: item.url,
+              target: "_blank",
+              rel: "noopener",
+              textContent: "Search on LinkedIn"
+            })
+          );
+        }
+        li.append(text);
+        return li;
+      })
+    );
+  };
+
+  const showForm = (open) => {
+    form.hidden = !open;
+    addButton.hidden = open;
+    formStatus.textContent = "";
+    if (open) form.elements.name.focus();
+    else form.reset();
+  };
+
+  addButton.addEventListener("click", () => showForm(true));
+  form.querySelector(".contact-form__cancel").addEventListener("click", () => {
+    showForm(false);
+    addButton.focus();
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = form.elements.name.value.trim();
+    if (!name) return;
+    const rawUrl = form.elements.url.value;
+    const url = cleanUrl(rawUrl);
+    if (rawUrl.trim() && !url) {
+      formStatus.textContent = "That link doesn’t look right.";
+      return;
+    }
+    formStatus.textContent = "Saving…";
+    const saved = await addContact(job.id, { name, title: form.elements.title.value.trim() || null, url });
+    if (!saved) {
+      formStatus.textContent = "Couldn’t save. Try again.";
+      return;
+    }
+    showForm(false);
+    fillContacts();
+    showCount();
+    addButton.focus();
+  });
+
   const show = (open) => {
-    if (open) fill();
+    if (open) {
+      fillContacts();
+      fillSearches();
+    } else {
+      showForm(false);
+    }
     panel.hidden = !open;
     card.classList.toggle("is-showing-info", open);
     button.setAttribute("aria-expanded", String(open));
@@ -445,10 +599,39 @@ function setUpPeople(card, job) {
   panel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") show(false);
   });
+
+  showCount();
 }
 
 async function loadSchool() {
   if (DEMO) return "University of Kansas";
   const { data, error } = await supabase.from("profiles").select("school").maybeSingle();
   return error ? "" : data?.school ?? "";
+}
+
+// ---------- Start (kept last, so everything above is ready): check sign-in, then load the list ----------
+
+syncFilter();
+
+let signedIn = false;
+if (!DEMO) {
+  const { data } = await supabase.auth.getSession();
+  signedIn = Boolean(data.session);
+  if (!signedIn) {
+    location.replace("signin.html");
+  } else {
+    document.getElementById("account").hidden = false;
+    document.getElementById("account-name").textContent = displayName(data.session.user);
+    document.getElementById("sign-out").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      location.replace("signin.html");
+    });
+  }
+}
+
+if (DEMO || signedIn) {
+  [school] = await Promise.all([loadSchool(), loadContacts()]);
+  savedJobs = await loadSaved();
+  syncControls();
+  render();
 }
