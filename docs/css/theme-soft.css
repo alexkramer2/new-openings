@@ -388,3 +388,97 @@ a.menu__link:hover {
 .grid .card__tags {
   height: 46px;
 }
+
+/* ---------- Cover Letter ---------- */
+
+.letter__panel {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 32px;
+  box-shadow: var(--raised);
+}
+
+.letter__text,
+.letter__preview,
+.letter__field input,
+.letter__field select {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--pressed);
+}
+
+.letter__field input,
+.letter__field select {
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+}
+
+.letter__text:focus,
+.letter__field input:focus {
+  box-shadow: var(--pressed), 0 0 0 2px var(--line);
+}
+
+.letter__blank,
+.letter__button {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.letter__button,
+.letter__button--main,
+.letter__blank {
+  background: var(--soft-bg); /* gray, like every other button */
+  color: var(--text);
+}
+
+.letter__blank:hover,
+.letter__button:not(:disabled):hover {
+  box-shadow: var(--pressed-small);
+}
+
+/* ---------- Uploads tabs, Resume and Portfolio ---------- */
+
+.tabs {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed);
+  background: var(--soft-bg);
+}
+
+.tabs__tab {
+  border-radius: 999px;
+  transition: box-shadow 140ms ease, color 140ms ease;
+}
+
+.tabs__tab[aria-selected="true"] {
+  background: var(--soft-bg);
+  box-shadow: var(--raised-small);
+}
+
+.single__panel {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 32px;
+  box-shadow: var(--raised);
+}
+
+.dropzone {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--pressed);
+  transition: box-shadow 160ms ease;
+}
+
+.dropzone:hover,
+.dropzone.is-dragging {
+  box-shadow: var(--pressed), 0 0 0 2px var(--line);
+}
+
+.dropzone__icon {
+  border-radius: 50%;
+  box-shadow: var(--raised-small);
+}

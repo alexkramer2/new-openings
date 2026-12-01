@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Uploads · New Openings</title>
-    <meta name="description" content="Your resume, cover letter, portfolio and links." />
+    <meta name="description" content="Your cover letter, resume and portfolio link." />
     <link rel="icon" href="assets/icon32.png" />
     <link rel="stylesheet" href="css/site.css" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
@@ -27,58 +27,124 @@
       <main class="main">
         <h1 class="visually-hidden">Uploads</h1>
 
-        <!-- 2 × 2 grid, Figma node 56:143 -->
-        <div class="uploads">
-          <label class="upload" data-key="resume">
-            <span class="upload__title">Upload Resume</span>
-            <span class="upload__file"></span>
-            <img class="upload__icon" src="assets/icon-upload.svg" width="74" height="74" alt="" />
-            <button class="upload__remove" type="button" hidden>Remove</button>
-            <input class="visually-hidden" type="file" accept=".pdf,.doc,.docx" />
-          </label>
+        <!-- Tabs: Cover Letter / Resume / Link to Portfolio -->
+        <div class="tabs" role="tablist" aria-label="Uploads">
+          <button class="tabs__tab" type="button" role="tab" id="tab-letter" aria-controls="panel-letter" data-tab="letter">Cover Letter</button>
+          <button class="tabs__tab" type="button" role="tab" id="tab-resume" aria-controls="panel-resume" data-tab="resume">Resume</button>
+          <button class="tabs__tab" type="button" role="tab" id="tab-portfolio" aria-controls="panel-portfolio" data-tab="portfolio">Link to Portfolio</button>
+        </div>
 
-          <label class="upload" data-key="coverLetter">
-            <span class="upload__title">Upload Cover Letter</span>
-            <span class="upload__file"></span>
-            <img class="upload__icon" src="assets/icon-upload.svg" width="74" height="74" alt="" />
-            <button class="upload__remove" type="button" hidden>Remove</button>
-            <input class="visually-hidden" type="file" accept=".pdf,.doc,.docx" />
-          </label>
+        <div class="letter tab-panel" id="panel-letter" role="tabpanel" aria-labelledby="tab-letter">
+          <!-- 1. Write it once -->
+          <section class="letter__panel" aria-labelledby="write-title">
+            <h2 class="letter__title" id="write-title">Your Cover Letter</h2>
+            <p class="letter__hint">
+              Write it once. Put a blank wherever the company or job should go, and it fills in for each job.
+            </p>
 
-          <label class="upload" data-key="portfolio">
-            <span class="upload__title">Upload Portfolio</span>
-            <span class="upload__file"></span>
-            <img class="upload__icon" src="assets/icon-upload.svg" width="74" height="74" alt="" />
-            <button class="upload__remove" type="button" hidden>Remove</button>
-            <input class="visually-hidden" type="file" accept=".pdf" />
-          </label>
-
-          <div class="links">
-            <div class="link" data-key="website">
-              <p class="link__title">Link to Website</p>
-              <button class="link__button" type="button">Add Link</button>
-              <a class="link__saved" target="_blank" rel="noopener" hidden></a>
-              <form class="link__form" hidden>
-                <input type="url" placeholder="Add Link" aria-label="Website link" required />
-                <button type="submit">Save</button>
-              </form>
+            <div class="letter__blanks" aria-label="Insert a blank">
+              <span class="letter__blanks-label">Insert:</span>
+              <button class="letter__blank" type="button" data-blank="[Company]">[Company]</button>
+              <button class="letter__blank" type="button" data-blank="[Job Title]">[Job Title]</button>
+              <button class="letter__blank" type="button" data-blank="[Date]">[Date]</button>
             </div>
 
-            <div class="link" data-key="linkedin">
-              <p class="link__title">Link to LinkedIn</p>
-              <button class="link__button" type="button">Add Link</button>
-              <a class="link__saved" target="_blank" rel="noopener" hidden></a>
-              <form class="link__form" hidden>
-                <input type="url" placeholder="Add Link" aria-label="LinkedIn link" required />
-                <button type="submit">Save</button>
-              </form>
+            <label class="visually-hidden" for="letter-text">Your cover letter</label>
+            <textarea class="letter__text" id="letter-text" spellcheck="true"></textarea>
+
+            <div class="letter__actions">
+              <button class="letter__button letter__button--main" id="save-letter" type="button">Save</button>
+              <p class="letter__status" id="save-status" role="status"></p>
+            </div>
+          </section>
+
+          <!-- 2. Use it for a job -->
+          <section class="letter__panel" aria-labelledby="use-title">
+            <h2 class="letter__title" id="use-title">Use It for a Job</h2>
+            <p class="letter__hint">Pick a saved job, or type the company. Your letter fills in below.</p>
+
+            <label class="letter__field">
+              <span>Saved job</span>
+              <span class="letter__select">
+                <select id="job-pick">
+                  <option value="">Choose a saved job…</option>
+                </select>
+              </span>
+            </label>
+            <div class="letter__row">
+              <label class="letter__field">
+                <span>Company</span>
+                <input id="fill-company" type="text" autocomplete="off" />
+              </label>
+              <label class="letter__field">
+                <span>Job title</span>
+                <input id="fill-title" type="text" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="letter__preview" id="preview" aria-live="polite"></div>
+
+            <div class="letter__actions">
+              <button class="letter__button letter__button--main" id="copy-letter" type="button">Copy</button>
+              <button class="letter__button" id="download-letter" type="button">Download</button>
+              <p class="letter__status" id="use-status" role="status"></p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Resume -->
+        <section class="tab-panel single" id="panel-resume" role="tabpanel" aria-labelledby="tab-resume" hidden>
+          <div class="single__panel">
+            <h2 class="letter__title">Resume</h2>
+            <p class="letter__hint">Keep your latest resume here so it’s ready when you apply.</p>
+
+            <label class="dropzone" id="resume-drop">
+              <img class="dropzone__icon" src="assets/icon-upload.svg" width="74" height="74" alt="" />
+              <span class="dropzone__title" id="resume-title">Upload Resume</span>
+              <span class="dropzone__file" id="resume-file"></span>
+              <span class="dropzone__note">PDF or Word file. Click or drag it here.</span>
+              <input class="visually-hidden" id="resume-input" type="file" accept=".pdf,.doc,.docx" />
+            </label>
+
+            <div class="letter__actions">
+              <button class="letter__button" id="resume-remove" type="button" hidden>Remove</button>
+              <p class="letter__status" id="resume-status" role="status"></p>
             </div>
           </div>
-        </div>
+        </section>
+
+        <!-- Link to Portfolio -->
+        <section class="tab-panel single" id="panel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio" hidden>
+          <div class="single__panel">
+            <h2 class="letter__title">Link to Portfolio</h2>
+            <p class="letter__hint">Add your portfolio website so you can copy it into any application.</p>
+
+            <form class="portfolio" id="portfolio-form">
+              <label class="letter__field">
+                <span>Portfolio website</span>
+                <input id="portfolio-input" type="url" placeholder="https://yourname.com" autocomplete="url" required />
+              </label>
+              <div class="letter__actions">
+                <button class="letter__button" type="submit">Save</button>
+                <p class="letter__status" id="portfolio-status" role="status"></p>
+              </div>
+            </form>
+
+            <div class="portfolio__saved" id="portfolio-saved" hidden>
+              <span class="portfolio__label">Your portfolio</span>
+              <a class="portfolio__link" id="portfolio-link" target="_blank" rel="noopener"></a>
+              <div class="letter__actions">
+                <button class="letter__button" id="portfolio-copy" type="button">Copy Link</button>
+                <button class="letter__button" id="portfolio-change" type="button">Change Link</button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
     <script src="vendor/supabase.js"></script>
     <script type="module" src="js/uploads.js"></script>
+    <script type="module" src="js/cover-letter.js"></script>
   </body>
 </html>

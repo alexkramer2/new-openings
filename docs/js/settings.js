@@ -121,6 +121,8 @@ deleteButton.addEventListener("click", async () => {
   }
   try {
     localStorage.removeItem("uploads");
+    localStorage.removeItem("coverLetterDraft");
+    localStorage.removeItem("coverLetterSaved");
     localStorage.removeItem("savedJobsFilters");
     localStorage.removeItem(PHOTO_KEY);
   } catch {}

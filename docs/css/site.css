@@ -1500,6 +1500,394 @@ a.menu__link:focus-visible {
   color: inherit;
 }
 
+/* Cover Letter page: write it (left), use it for a job (right) */
+
+.letter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 590px));
+  gap: 50px;
+  align-items: start;
+  margin-top: 80px;
+}
+
+.letter__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 680px;
+  padding: 36px 40px 32px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  color: #554e4e;
+}
+
+.letter__title {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.letter__hint {
+  margin: 8px 0 20px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.letter__blanks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.letter__blanks-label {
+  font-size: 16px;
+}
+
+.letter__blank {
+  height: 30px;
+  padding: 0 14px;
+  background: var(--green-bg);
+  border: 0.5px solid var(--green);
+  color: #554e4e;
+  font-size: 15px;
+}
+
+.letter__text {
+  flex: 1;
+  min-height: 420px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.letter__text:focus {
+  border-color: var(--text-muted);
+  outline: none;
+}
+
+.letter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.letter__button {
+  min-width: 110px;
+  height: 40px;
+  padding: 0 20px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 18px;
+}
+
+.letter__button--main {
+  background: var(--green-bg);
+  border-color: var(--green);
+}
+
+.letter__button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.letter__blank:focus-visible,
+.letter__button:focus-visible,
+.letter__field input:focus-visible,
+.letter__field select:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.letter__status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.letter__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.letter__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+
+.letter__field input,
+.letter__field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  appearance: none;
+}
+
+.letter__select {
+  position: relative;
+}
+
+.letter__select::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 15px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.letter__preview {
+  flex: 1;
+  min-height: 300px;
+  max-height: 460px;
+  margin-top: 4px;
+  padding: 18px 20px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.letter__preview mark {
+  padding: 0 3px;
+  border-radius: 4px;
+  color: inherit;
+}
+
+/* filled in: green; still a blank: gray */
+.letter__preview mark.is-filled {
+  background: var(--green-bg);
+}
+
+.letter__preview mark.is-open {
+  background: #e4e2e2;
+  color: var(--text-muted);
+}
+
+.letter__empty {
+  margin: 0;
+  color: var(--text-upcoming);
+}
+
+/* Uploads tabs: Cover Letter / Resume / Link to Portfolio */
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+}
+
+.tabs__tab {
+  height: 36px;
+  padding: 0 22px;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.tabs__tab:hover {
+  color: var(--text);
+}
+
+.tabs__tab[aria-selected="true"] {
+  background: #e4e2e2;
+  color: var(--text);
+}
+
+.tabs__tab:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+/* Resume and Portfolio: one panel, as wide as both cover letter panels */
+.single {
+  display: flex;
+  max-width: 1230px;
+  min-height: 480px;
+}
+
+.single__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 28px 36px 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  color: #554e4e;
+}
+
+.dropzone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px dashed var(--line);
+  cursor: pointer;
+  text-align: center;
+}
+
+.dropzone:hover,
+.dropzone.is-dragging {
+  border-color: var(--text-muted);
+}
+
+.dropzone:focus-within {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.dropzone__icon {
+  margin-bottom: 12px;
+}
+
+.dropzone__title {
+  color: var(--text);
+  font-size: 26px;
+}
+
+.dropzone__file {
+  color: var(--green);
+  font-size: 18px;
+}
+
+.dropzone__file:empty {
+  display: none;
+}
+
+.dropzone__note {
+  color: var(--text-upcoming);
+  font-size: 15px;
+}
+
+.portfolio,
+.portfolio__saved {
+  max-width: 620px;
+}
+
+.portfolio[hidden],
+.portfolio__saved[hidden] {
+  display: none;
+}
+
+.portfolio__saved {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.portfolio__label {
+  font-size: 15px;
+}
+
+.portfolio__link {
+  overflow: hidden;
+  color: var(--green);
+  font-family: var(--font-body);
+  font-size: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cover Letter page: both panels fill the screen exactly, so there's no
+   scrolling; the letter box and the preview stretch to whatever room is left.
+   183px (top of page) + 80px (bottom) = 263px. */
+/* the tabs take 64px above the panels */
+.letter,
+.single {
+  height: calc(100vh - 263px - 64px);
+  min-height: 480px;
+  margin-top: 0;
+  align-items: stretch;
+}
+
+.letter__panel {
+  min-height: 0;
+  padding: 28px 36px 24px;
+}
+
+.letter__hint {
+  margin: 6px 0 14px;
+}
+
+.letter__text,
+.letter__preview {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  resize: none;
+}
+
+.letter__field {
+  margin-bottom: 10px;
+}
+
+.letter__actions {
+  margin-top: 14px;
+}
+
+/* the status line sits beside the buttons and never adds height */
+.letter__status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* buttons are gray; green is only for the filled-in words in the preview */
+.letter__blank,
+.letter__button,
+.letter__button--main {
+  background: #e4e2e2;
+  border-color: #b5b0b0;
+  color: var(--text);
+}
+
+.letter__blank:hover,
+.letter__button:not(:disabled):hover {
+  border-color: var(--text-muted);
+}
+
 /* Narrow windows: menu goes across the top */
 
 @media (max-width: 760px) {
@@ -1553,6 +1941,44 @@ a.menu__link:focus-visible {
   .settings {
     gap: 20px;
     margin-top: 0;
+  }
+
+  .letter,
+  .single {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    height: auto;
+    margin-top: 0;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .tabs__tab {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+
+  .dropzone {
+    min-height: 260px;
+  }
+
+  .letter__text,
+  .letter__preview {
+    min-height: 320px;
+  }
+
+  .letter__panel {
+    min-height: 0;
+    padding: 24px 18px;
+  }
+
+  .letter__row {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
   .setting {
