@@ -463,8 +463,8 @@ button {
 .tag {
   height: 15px;
   padding: 1px 3.5px 0;
-  background: var(--blue-bg);
-  border: 0.5px solid var(--blue);
+  background: #e4e2e2; /* doesn't fit the quiz: gray (was blue) */
+  border: 0.5px solid #b5b0b0;
   color: var(--text-muted);
   font-size: 10px;
   line-height: 12px;
@@ -473,9 +473,9 @@ button {
 
 /* Info the job site didn't list */
 .tag--unknown {
-  background: #ececec;
-  border-color: #b5b0b0;
-  color: #8c8585;
+  background: #f6f6f6; /* not listed: lighter gray, faded text */
+  border-color: #d6d2d2;
+  color: #9a9494;
 }
 
 /* Tags that fit the quiz answers */
@@ -675,6 +675,101 @@ button {
     opacity: 0;
     transform: translateX(16px);
   }
+}
+
+/* ---------- Condensed card: bigger key info, short description with More ---------- */
+
+.card__title {
+  font-size: 18px;
+}
+
+.tag {
+  height: 17px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.card__meta {
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.card__meta img {
+  transform: scale(1.2);
+}
+
+.match {
+  width: 70px;
+  height: 70px;
+}
+
+.match__ring {
+  width: 100%;
+  height: 100%;
+}
+
+.match__percent {
+  font-size: 21px;
+}
+
+.match__word {
+  font-size: 9px;
+}
+
+/* the description is two lines until More is clicked */
+.card__description {
+  -webkit-line-clamp: 2;
+  margin-top: 5px;
+}
+
+.card.is-expanded .card__description {
+  display: block;
+  -webkit-line-clamp: unset;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 9px;
+  text-decoration: underline;
+}
+
+.card__more[hidden] {
+  display: none;
+}
+
+.card__more::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.card.is-expanded .card__more::after {
+  margin-top: 2px;
+  transform: rotate(-135deg);
+}
+
+.card__more:hover {
+  color: var(--text);
+}
+
+.card__more:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {

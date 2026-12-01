@@ -195,7 +195,7 @@ a.menu__link:focus-visible {
 .filter {
   position: relative;
   display: block;
-  width: 179px;
+  width: 162px; /* seven controls fit on one row at 1728px */
   height: 44px;
 }
 
@@ -229,7 +229,7 @@ a.menu__link:focus-visible {
 }
 
 .filter.filter--toggle {
-  width: 179px;
+  width: 162px;
   height: 44px;
   padding: 0;
   font-size: 20px;
@@ -273,48 +273,82 @@ a.menu__link:focus-visible {
   animation: card-in 280ms ease-out both;
 }
 
-/* "Applied" bar above the card (Figma 62:494): 14 px, sits in the gap above */
+/* Applied: a green banner across the full width of the card's top */
+.card.is-applied {
+  overflow: hidden;
+}
+
 .card__applied {
   position: absolute;
-  left: -1px;
-  right: -1px;
-  top: -14px;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 14px;
-  padding: 0 6px 0 7px;
-  background: var(--green-bg);
-  border: 1px solid var(--line);
-  color: #554e4e;
-  font-size: 8px;
-  line-height: 1;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  background: var(--green);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }
 
 .card__applied[hidden] {
   display: none;
 }
 
-/* Undo shows on hover or keyboard focus */
+/* applied cards: everything starts a bit lower to make room for the banner */
+.grid .card.is-applied {
+  padding-top: 32px;
+}
+
+.grid .card.is-applied .match {
+  top: 84px;
+}
+
+.grid .card.is-applied .card__remove {
+  top: 31px;
+}
+
+/* Undo: in the middle of the card, only while hovering (or tabbing to it) */
 .card__undo {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: #554e4e;
-  font-size: 8px;
-  text-decoration: underline;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  padding: 7px 22px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
   opacity: 0;
-  transition: opacity 120ms ease;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.card__undo[hidden] {
+  display: none;
 }
 
 .card:hover .card__undo,
 .card__undo:focus-visible {
   opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.card__undo:hover {
+  border-color: var(--blue);
 }
 
 .card__undo:focus-visible {
-  outline: 1px solid var(--text);
-  outline-offset: 1px;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 .card.is-leaving {
@@ -358,8 +392,8 @@ a.menu__link:focus-visible {
 .tag {
   height: 15px;
   padding: 1px 3.5px 0;
-  background: var(--blue-bg);
-  border: 0.5px solid var(--blue);
+  background: #e4e2e2; /* doesn't fit the quiz: gray (was blue) */
+  border: 0.5px solid #b5b0b0;
   color: var(--text-muted);
   font-size: 10px;
   line-height: 12px;
@@ -374,9 +408,9 @@ a.menu__link:focus-visible {
 
 /* the job site didn't list it */
 .tag--unknown {
-  background: #ececec;
-  border-color: #b5b0b0;
-  color: #8c8585;
+  background: #f6f6f6; /* not listed: lighter gray, faded text */
+  border-color: #d6d2d2;
+  color: #9a9494;
 }
 
 .card__title {
@@ -401,6 +435,87 @@ a.menu__link:focus-visible {
   grid-template-columns: 189px 101px;
   justify-content: space-between;
   margin-top: 6px;
+}
+
+/* match ring with Mark Applied under it */
+.card__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.card__mark {
+  width: 101px;
+  height: 19px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 0.5px solid var(--line);
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.card__mark[hidden] {
+  display: none;
+}
+
+.card__mark:hover {
+  background: var(--green-bg);
+  border-color: var(--green);
+}
+
+.card__mark:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* applied jobs fade back so the ones still to apply stand out */
+.card.is-applied > :not(.card__applied, .card__undo, .card__info-button) {
+  opacity: 0.55;
+  transition: opacity 160ms ease;
+}
+
+/* on hover the card stays faded a little so Undo stands out in the middle */
+.card.is-applied:hover > :not(.card__applied, .card__undo, .card__info-button),
+.card.is-applied:focus-within > :not(.card__applied, .card__undo, .card__info-button) {
+  opacity: 0.35;
+}
+
+/* "4 to apply · 2 applied" */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  color: var(--text-muted);
+  font-size: 22px;
+}
+
+.progress[hidden] {
+  display: none;
+}
+
+.progress__count {
+  padding: 4px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 22px;
+}
+
+.progress__count:hover {
+  border-color: var(--line);
+}
+
+.progress__count[aria-pressed="true"] {
+  background: var(--blue-bg);
+  border-color: var(--blue);
+}
+
+.progress__count:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
 }
 
 .card__info {
@@ -1024,6 +1139,307 @@ a.menu__link:focus-visible {
 .profile__email {
   margin-top: 2px;
   font-size: 20px;
+}
+
+/* ---------- Condensed card: bigger key info, short description with More ---------- */
+
+.card__title {
+  font-size: 18px;
+}
+
+.tag {
+  height: 17px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.card__meta {
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.card__meta img {
+  transform: scale(1.2);
+}
+
+.match {
+  width: 70px;
+  height: 70px;
+}
+
+.match__ring {
+  width: 100%;
+  height: 100%;
+}
+
+.match__percent {
+  font-size: 21px;
+}
+
+.match__word {
+  font-size: 9px;
+}
+
+/* the description is two lines until More is clicked */
+.card__description {
+  -webkit-line-clamp: 2;
+  margin-top: 5px;
+}
+
+/* every card is the same size so the grid lines up; an opened description
+   scrolls inside its card instead of making the card taller */
+.grid {
+  grid-auto-rows: 212px;
+}
+
+.grid > .card {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Fixed layout so every card lines up:
+   tags always take two rows, the title is one line, the match circle sits in
+   the same spot (top right, under the ✕) and Mark Applied is bottom left. */
+.grid .card__tags {
+  height: 41px;
+  align-content: flex-start;
+  overflow: hidden;
+}
+
+.grid .card__title {
+  max-width: 196px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid .card__body {
+  display: block;
+}
+
+.grid .card__info {
+  width: 189px;
+}
+
+.grid .card__side {
+  display: contents;
+}
+
+.grid .card .match {
+  position: absolute;
+  top: 62px;
+  right: 22px;
+}
+
+.grid .card__mark {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+}
+
+/* ---------- Website cards: no description, bigger info, Info pop-up ---------- */
+
+/* up to two lines beside the match circle, then "…" */
+.grid .card__title {
+  display: -webkit-box;
+  max-width: 196px;
+  font-size: 20px;
+  line-height: 1.15;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.grid .tag {
+  height: 19px;
+  padding: 1px 6px 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.grid .card__tags {
+  height: 44px;
+  gap: 6px;
+}
+
+.grid .card__meta {
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.grid .card__meta img {
+  transform: scale(1.4);
+}
+
+.grid .card .match {
+  top: 64px;
+  width: 80px;
+  height: 80px;
+}
+
+.grid .match__percent {
+  font-size: 24px;
+}
+
+.grid .match__word {
+  font-size: 10px;
+}
+
+.grid .card__description {
+  display: none;
+}
+
+.grid .card__mark,
+.card__info-button {
+  height: 24px;
+  font-size: 12px;
+}
+
+.grid .card__mark {
+  width: 110px;
+}
+
+.card__info-button {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  width: 64px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 0.5px solid var(--line);
+  color: var(--text-muted);
+}
+
+.card__info-button:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.card__info-button:focus-visible,
+.card__about-close:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* the description panel covers the card */
+.card__about {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 12px 16px;
+  background: var(--card-bg);
+  border-radius: inherit;
+  animation: about-in 160ms ease-out;
+}
+
+.card__about[hidden] {
+  display: none;
+}
+
+.card__about-title {
+  margin: 0 0 6px;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card__about-text {
+  flex: 1;
+  margin: 0;
+  overflow-y: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.card__about-close {
+  align-self: flex-end;
+  height: 24px;
+  margin-top: 8px;
+  padding: 0 16px;
+  background: var(--card-bg);
+  border: 0.5px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* applied cards: the description panel shows at full strength */
+.card.is-applied.is-showing-info > *,
+.card.is-applied.is-showing-info:hover > * {
+  opacity: 1;
+}
+
+.card.is-showing-info .card__undo {
+  display: none;
+}
+
+@keyframes about-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.grid .card.is-expanded .card__description {
+  max-height: 52px;
+  overflow-y: auto;
+}
+
+.card.is-expanded .card__description {
+  display: block;
+  -webkit-line-clamp: unset;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 9px;
+  text-decoration: underline;
+}
+
+.card__more[hidden] {
+  display: none;
+}
+
+.card__more::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.card.is-expanded .card__more::after {
+  margin-top: 2px;
+  transform: rotate(-135deg);
+}
+
+.card__more:hover {
+  color: var(--text);
+}
+
+.card__more:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
 }
 
 /* Narrow windows: menu goes across the top */

@@ -139,16 +139,26 @@ a.menu__link:hover {
 }
 
 .tag {
-  height: 16px;
-  padding: 1px 7px 0;
+  height: 18px;
+  padding: 1px 8px 0;
   border: 0;
   border-radius: 999px;
   box-shadow: var(--pressed-small);
-  line-height: 14px;
+  line-height: 16px;
+}
+
+/* doesn't fit the quiz: gray; not listed: background gray with faded text */
+.tag {
+  background: #e2e2e2;
+}
+
+.tag--fit {
+  background: var(--green-bg);
 }
 
 .tag--unknown {
   background: var(--soft-bg);
+  color: #9a9494;
 }
 
 .card__title {
@@ -176,22 +186,61 @@ a.menu__link:hover {
   color: var(--text);
 }
 
-/* "Applied" bar: a small raised green pill above the card */
-.card__applied {
-  left: 14px;
-  right: auto;
-  top: -11px;
-  gap: 10px;
-  height: 18px;
-  padding: 0 10px;
+/* Mark Applied: a raised pill under the match circle */
+.card__mark {
+  height: 22px;
+  background: var(--soft-bg);
   border: 0;
   border-radius: 999px;
   box-shadow: var(--raised-small);
-  font-size: 9px;
+  color: var(--text);
+  transition: box-shadow 140ms ease;
+}
+
+.card__mark:hover {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+}
+
+/* applied cards sink in (pressed) as well as fading */
+.card.is-applied {
+  box-shadow: var(--pressed);
+}
+
+.card.is-applied:hover {
+  box-shadow: var(--raised);
+}
+
+/* the counts: pills, the active one pressed in */
+.progress__count {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.progress__count:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.progress__count[aria-pressed="true"] {
+  background: var(--blue-bg);
+  box-shadow: var(--pressed-small);
+}
+
+/* Applied check circle and Undo: raised, like the other round buttons */
+.card__applied {
+  border: 0;
+  box-shadow: 0 2px 6px rgba(70, 172, 33, 0.25);
 }
 
 .card__undo {
-  font-size: 9px;
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised);
+}
+
+.card__undo:hover {
+  box-shadow: var(--pressed-small);
 }
 
 /* the "No jobs added to list" card: a pressed-in well */
@@ -308,4 +357,34 @@ a.menu__link:hover {
 /* keeps Google's own button look (their rules), just as a pill */
 .google-button {
   border-radius: 999px;
+}
+
+/* Info button and the description panel */
+.card__info-button,
+.card__about-close {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  color: var(--text);
+  transition: box-shadow 140ms ease;
+}
+
+.card__info-button:hover,
+.card__about-close:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.card__about {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed);
+}
+
+.grid .tag {
+  height: 20px;
+  line-height: 18px;
+}
+
+.grid .card__tags {
+  height: 46px;
 }

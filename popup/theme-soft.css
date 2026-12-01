@@ -136,17 +136,26 @@ body {
 }
 
 .tag {
-  height: 16px;
-  padding: 1px 7px 0;
+  height: 18px;
+  padding: 1px 8px 0;
   border: 0;
   border-radius: 999px;
   box-shadow: var(--pressed-small);
-  line-height: 14px;
+  line-height: 16px;
+}
+
+/* doesn't fit the quiz: gray; not listed: background gray with faded text */
+.tag {
+  background: #e2e2e2;
+}
+
+.tag--fit {
+  background: var(--green-bg);
 }
 
 .tag--unknown {
   background: var(--soft-bg);
-  color: #8c8585;
+  color: #9a9494;
 }
 
 .card__title {

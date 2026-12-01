@@ -42,7 +42,7 @@ async function loadSaved() {
   }));
 }
 
-// Undo on the Applied bar: back to "want to apply".
+// Mark Applied / Undo: "applied" or back to "saved" (to apply).
 async function setStatus(job, status) {
   const previous = { status: job.status, appliedAt: job.appliedAt };
   job.status = status;
@@ -96,23 +96,38 @@ function renderCard(job, index) {
   // The title opens the real posting. The extension (if installed) notes which
   // job was opened, to recognize the application afterwards.
   const link = card.querySelector(".card__link");
+  link.title = job.title ?? ""; // full title on hover, since long ones are cut off
   if (job.url) link.href = job.url;
   else link.removeAttribute("target");
   link.addEventListener("click", () => {
     window.postMessage({ source: "new-openings-site", type: "opened-job", jobId: job.id }, location.origin);
   });
 
-  // Green "Applied" bar above the card, with Undo.
-  const applied = card.querySelector(".card__applied");
-  applied.hidden = job.status !== "applied";
-  card.classList.toggle("is-applied", job.status === "applied");
+  // Applied: green check circle on the corner, Undo in the middle on hover,
+  // and the card fades back.
+  // Not applied: a "Mark Applied" button for applications the extension missed.
+  const isApplied = job.status === "applied";
+  card.querySelector(".card__applied").hidden = !isApplied;
+  card.querySelector(".card__undo").hidden = !isApplied;
+  card.classList.toggle("is-applied", isApplied);
+  const mark = card.querySelector(".card__mark");
+  mark.hidden = isApplied;
+  mark.setAttribute("aria-label", `Mark ${job.title} as applied`);
+
+  const changeStatus = async (button, status) => {
+    button.disabled = true;
+    const ok = await setStatus(job, status);
+    if (!ok) {
+      button.disabled = false;
+      button.textContent = "Try Again";
+      return;
+    }
+    render(); // updates the counts, filters and order
+  };
+  mark.addEventListener("click", () => changeStatus(mark, "applied"));
   const undo = card.querySelector(".card__undo");
   undo.setAttribute("aria-label", `Undo applied for ${job.title}`);
-  undo.addEventListener("click", async () => {
-    const ok = await setStatus(job, "saved");
-    applied.hidden = job.status !== "applied";
-    card.classList.toggle("is-applied", job.status === "applied");
-  });
+  undo.addEventListener("click", () => changeStatus(undo, "saved"));
 
   const match = card.querySelector(".match");
   const arc = card.querySelector(".match__arc");
@@ -140,6 +155,7 @@ function renderCard(job, index) {
     render();
   });
 
+  setUpInfo(card, job);
   return card;
 }
 
@@ -148,6 +164,13 @@ function renderEmpty() {
   if (loadError) {
     empty.querySelector(".empty__title").textContent = "Something went wrong";
     empty.querySelector(".empty__body").textContent = loadError;
+  } else if (savedJobs.length && filters.status) {
+    empty.querySelector(".empty__title").textContent =
+      filters.status === "applied" ? "No applications yet" : "You’ve applied to everything";
+    empty.querySelector(".empty__body").textContent =
+      filters.status === "applied"
+        ? "Jobs you apply to show up here, either on their own or with “Mark Applied.”"
+        : "Nice work. Set Status to “Any” to see your whole list.";
   } else if (savedJobs.length && typeFilter === "Any") {
     // Something is saved, but the other filters hide it all.
     empty.querySelector(".empty__title").textContent = "No saved jobs match";
@@ -166,13 +189,14 @@ function renderEmpty() {
 const FILTERS_KEY = "savedJobsFilters";
 const controls = {
   sort: document.getElementById("sort"),
+  status: document.getElementById("status"),
   setting: document.getElementById("setting"),
   field: document.getElementById("field"),
   location: document.getElementById("location")
 };
 const payToggle = document.getElementById("pay-toggle");
 
-let filters = { sort: "match", setting: "", field: "", location: "", meetsPay: false };
+let filters = { sort: "match", status: "", setting: "", field: "", location: "", meetsPay: false };
 try {
   filters = { ...filters, ...JSON.parse(localStorage.getItem(FILTERS_KEY)) };
 } catch {}
@@ -236,7 +260,8 @@ payToggle.addEventListener("click", () => {
 });
 
 const SORTS = {
-  match: (a, b) => b.match - a.match,
+  // Best Match: jobs still to apply for first, then applied ones, each by match.
+  match: (a, b) => (a.job.status === "applied") - (b.job.status === "applied") || b.match - a.match,
   newest: (a, b) => (b.savedAt ?? "").localeCompare(a.savedAt ?? "") || a.order - b.order,
   pay: (a, b) => yearlyPay(b.pay) - yearlyPay(a.pay) || b.match - a.match,
   company: (a, b) => (a.company ?? "").localeCompare(b.company ?? "")
@@ -246,6 +271,7 @@ function render() {
   // Jobs whose type wasn't listed only show under "Any".
   const jobs = savedJobs
     .map((job, order) => ({ job, order, savedAt: job.savedAt, match: job.match, pay: job.pay, company: job.company }))
+    .filter(({ job }) => !filters.status || job.status === filters.status)
     .filter(({ job }) => typeFilter === "Any" || job.type === typeFilter)
     .filter(({ job }) => !filters.setting || job.setting === filters.setting)
     .filter(({ job }) => !filters.field || job.field === filters.field)
@@ -255,6 +281,32 @@ function render() {
     .sort(SORTS[filters.sort] ?? SORTS.match)
     .map(({ job }) => job);
   grid.replaceChildren(...(jobs.length ? jobs.map(renderCard) : [renderEmpty()]));
+  renderProgress();
+}
+
+// "4 to apply · 2 applied" above the filters. Clicking one shows just those;
+// clicking it again shows everything.
+const progress = document.getElementById("progress");
+const progressButtons = [...progress.querySelectorAll(".progress__count")];
+
+function renderProgress() {
+  const applied = savedJobs.filter((job) => job.status === "applied").length;
+  const counts = { saved: savedJobs.length - applied, applied };
+  progress.hidden = !savedJobs.length;
+  for (const button of progressButtons) {
+    const status = button.dataset.status;
+    button.textContent = `${counts[status]} ${status === "saved" ? "to apply" : "applied"}`;
+    button.setAttribute("aria-pressed", String(filters.status === status));
+  }
+}
+
+for (const button of progressButtons) {
+  button.addEventListener("click", () => {
+    filters.status = filters.status === button.dataset.status ? "" : button.dataset.status;
+    saveFilters();
+    syncControls();
+    render();
+  });
 }
 
 // ---------- Type dropdown: Full-Time / Internship / Any ----------
@@ -299,4 +351,27 @@ if (DEMO || signedIn) {
   savedJobs = await loadSaved();
   syncControls();
   render();
+}
+
+// Info: the description is hidden on the card; Info shows it over the card.
+function setUpInfo(card, job) {
+  const button = card.querySelector(".card__info-button");
+  const about = card.querySelector(".card__about");
+  const close = card.querySelector(".card__about-close");
+  const text = (job.description ?? "").trim();
+  button.setAttribute("aria-label", `Show the description for ${job.title}`);
+  card.querySelector(".card__about-title").textContent = job.title ?? "";
+  card.querySelector(".card__about-text").textContent = text || "This job site didn’t include a description.";
+
+  const show = (open) => {
+    about.hidden = !open;
+    card.classList.toggle("is-showing-info", open);
+    button.setAttribute("aria-expanded", String(open));
+    (open ? close : button).focus();
+  };
+  button.addEventListener("click", () => show(true));
+  close.addEventListener("click", () => show(false));
+  about.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") show(false);
+  });
 }

@@ -114,6 +114,7 @@ function renderCard(job, index, answers) {
     );
   });
 
+  setUpMore(card);
   return card;
 }
 
@@ -347,3 +348,23 @@ async function init() {
 }
 
 init();
+
+// Description: two lines, with More / Less to read the whole thing.
+// The button only shows when the description is actually cut off.
+function setUpMore(card) {
+  const description = card.querySelector(".card__description");
+  const more = card.querySelector(".card__more");
+  const text = description.textContent.trim();
+  // First guess from the length (about 45 characters fit on a line), then
+  // measure once the card is on screen.
+  more.hidden = text.length <= 90;
+  if (!text) return;
+  more.addEventListener("click", () => {
+    const open = card.classList.toggle("is-expanded");
+    more.textContent = open ? "Less" : "More";
+    more.setAttribute("aria-expanded", String(open));
+  });
+  requestAnimationFrame(() => {
+    if (description.clientHeight) more.hidden = description.scrollHeight <= description.clientHeight + 1;
+  });
+}

@@ -28,6 +28,13 @@
       <main class="main">
         <h1 class="visually-hidden">Saved Jobs</h1>
 
+        <!-- To apply / applied counts; clicking one filters to it -->
+        <p class="progress" id="progress" hidden>
+          <button class="progress__count" type="button" data-status="saved"></button>
+          <span aria-hidden="true">·</span>
+          <button class="progress__count" type="button" data-status="applied"></button>
+        </p>
+
         <!-- Sort and filters (a first pass; not in Figma yet) -->
         <div class="filters" id="filters">
           <label class="filter">
@@ -37,6 +44,14 @@
               <option value="newest">Sort: Newest Saved</option>
               <option value="pay">Sort: Highest Pay</option>
               <option value="company">Sort: Company A–Z</option>
+            </select>
+          </label>
+          <label class="filter">
+            <span class="visually-hidden">Status</span>
+            <select id="status">
+              <option value="">Status: Any</option>
+              <option value="saved">To Apply</option>
+              <option value="applied">Applied</option>
             </select>
           </label>
           <label class="filter">
@@ -73,11 +88,14 @@
 
     <template id="job-card">
       <article class="card">
-        <!-- Applied bar, Figma node 62:494 (shown when the extension saw you apply) -->
+        <!-- Applied: a green banner across the top of the card; Undo shows in the middle on hover -->
         <div class="card__applied" hidden>
+          <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
           <span>Applied</span>
-          <button class="card__undo" type="button">Undo</button>
         </div>
+        <button class="card__undo" type="button" hidden>Undo</button>
         <button class="card__remove" type="button" title="Remove from your list">
           <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
             <path d="M1 1l6 6M7 1L1 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
@@ -105,9 +123,10 @@
               <img src="assets/icon-location.svg" width="6" height="7.82812" alt="" />
               <span data-field="location"></span>
             </p>
-            <p class="card__description" data-field="description"></p>
+            <p class="card__description" data-field="description" hidden></p>
           </div>
 
+          <div class="card__side">
           <div class="match" role="img">
             <svg class="match__ring" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
               <circle class="match__bg" cx="31" cy="31" r="30.5" />
@@ -118,6 +137,17 @@
               <span class="match__word">Match</span>
             </span>
           </div>
+          <!-- for applications the extension couldn't detect -->
+          <button class="card__mark" type="button">Mark Applied</button>
+          <button class="card__info-button" type="button" aria-expanded="false">Info</button>
+          </div>
+        </div>
+
+        <!-- Info: the job description, over the card -->
+        <div class="card__about" hidden>
+          <p class="card__about-title"></p>
+          <p class="card__about-text"></p>
+          <button class="card__about-close" type="button">Close</button>
         </div>
       </article>
     </template>
