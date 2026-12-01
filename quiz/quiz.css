@@ -486,7 +486,7 @@ button {
 }
 
 .place-chip__remove:hover {
-  background: rgba(50, 168, 204, 0.25);
+  background: var(--line); /* was a light blue */
 }
 
 /* Minimum pay: "$" inside the box, then Per Year / Per Hour */

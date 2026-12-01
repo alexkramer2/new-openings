@@ -1,0 +1,172 @@
+/* Soft UI ("neumorphism") theme for the quiz, loaded after quiz.css.
+   Matches the popup and website: one light gray, shapes raised (light shadow
+   top-left, dark bottom-right) or pressed in. The quiz is laid out at the
+   Figma frame size (1728 wide) and zoomed to fit, so shadows use the
+   website's larger sizes. To go back, remove this file's <link> in quiz.html. */
+
+:root {
+  --soft-bg: #f0f0f0;
+  --soft-light: rgba(255, 255, 255, 1);
+  --soft-dark: rgba(174, 174, 174, 0.5);
+
+  --raised: -8px -8px 18px var(--soft-light), 8px 8px 18px var(--soft-dark);
+  --raised-small: -5px -5px 12px var(--soft-light), 5px 5px 12px var(--soft-dark);
+  --pressed: inset -6px -6px 12px var(--soft-light), inset 6px 6px 12px var(--soft-dark);
+  --pressed-small: inset -3px -3px 7px var(--soft-light), inset 3px 3px 7px var(--soft-dark);
+
+  --box-bg: var(--soft-bg);
+}
+
+html,
+body {
+  background: var(--soft-bg);
+}
+
+/* ---------- Buttons: Start Quiz, Back, Next ---------- */
+
+.button {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised);
+  color: var(--text);
+  transition: box-shadow 160ms ease;
+}
+
+.button:hover {
+  filter: none;
+  box-shadow: var(--pressed);
+}
+
+/* ---------- Step list: the current question is a pressed-in pill ---------- */
+
+/* more room between 1–16: each row is 48px tall instead of 38px */
+.step {
+  width: fit-content;
+  height: 42px;
+  margin-bottom: 6px;
+  padding-right: 20px;
+  border-radius: 999px;
+}
+
+.step.is-current {
+  box-shadow: var(--pressed-small);
+}
+
+.step.is-current::before {
+  display: none;
+}
+
+/* ---------- Answer boxes: raised; picked ones press in ---------- */
+
+.option {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: var(--raised);
+  color: var(--text-muted);
+  transition: box-shadow 160ms ease, color 160ms ease;
+}
+
+.option:hover {
+  box-shadow: var(--raised), 0 0 0 2px var(--line);
+}
+
+/* picked: pressed in deeper and a shade darker so it reads clearly */
+.option[aria-pressed="true"],
+.option[aria-checked="true"] {
+  background: #e2e2e2;
+  box-shadow: inset -7px -7px 14px rgba(255, 255, 255, 0.85), inset 7px 7px 14px rgba(150, 150, 150, 0.55);
+  color: var(--text);
+}
+
+.options--compact .option,
+.options--toggle .option {
+  border-radius: 22px;
+}
+
+/* ---------- Text boxes and the dropdown: pressed in ---------- */
+
+.text-input,
+.dropdown__button {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed);
+}
+
+.text-input:focus {
+  outline: none;
+  box-shadow: var(--pressed), 0 0 0 2px var(--line);
+}
+
+.dropdown__list {
+  top: 78px;
+  padding: 10px 0;
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: var(--raised);
+}
+
+/* highlighted option: a pressed-in row instead of the black outline */
+.dropdown__option.is-active::before {
+  inset: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+}
+
+/* ---------- Location ---------- */
+
+.places__here {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.places__here:hover:not(:disabled) {
+  box-shadow: var(--pressed-small);
+}
+
+.place-chip {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  color: var(--text);
+}
+
+.place-chip__remove:hover {
+  background: transparent;
+  box-shadow: var(--pressed-small);
+}
+
+/* ---------- Ranking: raised rows; the top one pressed in ---------- */
+
+.ranking {
+  gap: 16px;
+}
+
+.ranking__item {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.ranking__item:first-child {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed-small);
+  color: var(--text);
+}
+
+.ranking__move {
+  border-radius: 50%;
+}
+
+.ranking__move:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: var(--pressed-small);
+}
