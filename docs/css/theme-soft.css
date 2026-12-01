@@ -96,10 +96,10 @@ a.menu__link:hover {
   box-shadow: var(--pressed-small);
 }
 
-/* a filter that's narrowing the list stays pressed in, tinted blue */
+/* a filter that's narrowing the list stays pressed in, tinted gray */
 .filter select.is-on,
 .filter--toggle[aria-pressed="true"] {
-  background-color: var(--blue-bg);
+  background-color: var(--pick-bg);
   box-shadow: var(--pressed-small);
   color: var(--text);
 }
@@ -223,7 +223,7 @@ a.menu__link:hover {
 }
 
 .progress__count[aria-pressed="true"] {
-  background: var(--blue-bg);
+  background: var(--pick-bg);
   box-shadow: var(--pressed-small);
 }
 
@@ -295,7 +295,7 @@ a.menu__link:hover {
 }
 
 .link__form input:focus {
-  box-shadow: var(--pressed-small), 0 0 0 2px var(--blue);
+  box-shadow: var(--pressed-small), 0 0 0 2px var(--pick-line);
 }
 
 .link__form button {

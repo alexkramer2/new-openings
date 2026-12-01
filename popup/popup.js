@@ -49,7 +49,7 @@ function renderCard(job, index, answers) {
 
   if (job.source) card.querySelector(".card__source").textContent = `via ${job.source}`;
 
-  // Green tags fit the quiz answers, blue ones don't, gray ones weren't listed.
+  // Green tags fit the quiz answers; gray ones don't fit or weren't listed.
   const fits = tagFits(job, answers);
   for (const tag of card.querySelectorAll(".tag")) {
     const field = tag.dataset.field;

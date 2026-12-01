@@ -13,8 +13,9 @@
 
   --green-bg: #d4f8c7;
   --green: #46ac21;
-  --blue-bg: #c4e0e8;
-  --blue: #32a8cc;
+  /* selected / active: gray (light blue was removed) */
+  --pick-bg: #e4e2e2;
+  --pick-line: #8c8585;
 
   --font-title: "Jeju Gothic", "Sofia Sans", sans-serif;
   --font-body: "Sofia Sans", sans-serif;
@@ -171,8 +172,8 @@ button {
 }
 
 .menu__item:hover {
-  background: var(--blue-bg);
-  border-color: var(--blue);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 .menu__item:focus-visible {
@@ -309,7 +310,7 @@ button {
 }
 
 .source__hint a {
-  color: var(--blue);
+  color: var(--pick-line);
 }
 
 .source__field {
@@ -333,7 +334,7 @@ button {
 }
 
 .source__field input:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--pick-line);
   outline-offset: 0;
 }
 
@@ -353,8 +354,8 @@ button {
 
 .source__check {
   height: 24px;
-  background: var(--blue-bg);
-  border: 0.5px solid var(--blue);
+  background: var(--pick-bg);
+  border: 0.5px solid var(--pick-line);
   border-radius: 0;
   color: var(--text-muted);
   font-size: 11px;
@@ -394,12 +395,12 @@ button {
 }
 
 .type-filter__option:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .type-filter__option[aria-checked="true"] {
-  background: var(--blue-bg);
-  border-color: var(--blue);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 .type-filter__option:focus-visible {
@@ -560,8 +561,8 @@ button {
   width: 101px;
   height: 19px;
   padding: 0;
-  background: var(--blue-bg);
-  border: 0.5px solid var(--blue);
+  background: var(--pick-bg);
+  border: 0.5px solid var(--pick-line);
   border-radius: 0;
   color: var(--text-muted);
   font-size: 10px;

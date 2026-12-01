@@ -9,8 +9,9 @@
   --text-upcoming: #a5a5a5;
   --line: #d9d9d9;
   --box-bg: #f6f6f6;
-  --blue-bg: #c4e0e8;
-  --blue: #32a8cc;
+  /* selected / active: gray (light blue was removed) */
+  --pick-bg: #e4e2e2;
+  --pick-line: #8c8585;
   --error: #d6453d;
 
   --font-title: "Jeju Gothic", "Sofia Sans", sans-serif;
@@ -59,8 +60,8 @@ button {
 .button {
   height: 70px;
   padding: 0;
-  background: var(--blue-bg);
-  border: 2px solid var(--blue);
+  background: var(--pick-bg);
+  border: 2px solid var(--pick-line);
   border-radius: 0;
   color: var(--text-muted);
   font-size: 32px;
@@ -280,13 +281,13 @@ button {
 }
 
 .option:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .option[aria-pressed="true"],
 .option[aria-checked="true"] {
-  background: var(--blue-bg);
-  border-color: var(--blue);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 /* Long lists (roles) use smaller boxes in three columns so they fit the screen */
@@ -428,7 +429,7 @@ button {
 }
 
 .places__here:hover:not(:disabled) {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .places__here:disabled {
@@ -458,15 +459,15 @@ button {
   list-style: none;
 }
 
-/* same blue as a selected option */
+/* same gray as a selected option */
 .place-chip {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   height: 56px;
   padding: 0 8px 0 20px;
-  background: var(--blue-bg);
-  border: 2px solid var(--blue);
+  background: var(--pick-bg);
+  border: 2px solid var(--pick-line);
   color: var(--text-muted);
   font-size: 28px;
 }
@@ -549,8 +550,8 @@ button {
 }
 
 .ranking__item:first-child {
-  background: var(--blue-bg);
-  border-color: var(--blue);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 .ranking__item.is-dragging {

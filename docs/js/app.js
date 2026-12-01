@@ -86,7 +86,7 @@ function renderCard(job, index) {
     el.textContent = job[el.dataset.field] ?? NOT_LISTED[el.dataset.field] ?? "";
   }
 
-  // Green fits the quiz answers, blue doesn't, gray wasn't listed.
+  // Green fits the quiz answers; gray doesn't fit or wasn't listed.
   for (const tag of card.querySelectorAll(".tag")) {
     const field = tag.dataset.field;
     const unknown = job[field] == null;

@@ -23,8 +23,9 @@
 
   --green-bg: #d4f8c7;
   --green: #46ac21;
-  --blue-bg: #c4e0e8;
-  --blue: #32a8cc;
+  /* selected / active: gray (light blue was removed) */
+  --pick-bg: #e4e2e2;
+  --pick-line: #8c8585;
 
   --font-body: "Sofia Sans", sans-serif;
   --font-small: "Sofia Sans Semi Condensed", "Sofia Sans", sans-serif;
@@ -142,7 +143,7 @@ a.menu__link:focus-visible {
 }
 
 .account__signout:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .account__signout:focus-visible {
@@ -171,12 +172,12 @@ a.menu__link:focus-visible {
 }
 
 .type-filter__option:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .type-filter__option[aria-checked="true"] {
-  background: var(--blue-bg);
-  border-color: var(--blue);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 .type-filter__option:focus-visible {
@@ -237,14 +238,14 @@ a.menu__link:focus-visible {
 
 .filter select:hover,
 .filter--toggle:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
-/* a filter that's narrowing the list is blue, like the chosen toggle */
+/* a filter that's narrowing the list is gray, like the chosen toggle */
 .filter select.is-on,
 .filter--toggle[aria-pressed="true"] {
-  background-color: var(--blue-bg);
-  border-color: var(--blue);
+  background-color: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 .filter select:focus-visible,
@@ -343,7 +344,7 @@ a.menu__link:focus-visible {
 }
 
 .card__undo:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .card__undo:focus-visible {
@@ -509,8 +510,8 @@ a.menu__link:focus-visible {
 }
 
 .progress__count[aria-pressed="true"] {
-  background: var(--blue-bg);
-  border-color: var(--blue);
+  background: var(--pick-bg);
+  border-color: var(--pick-line);
 }
 
 .progress__count:focus-visible {
@@ -792,7 +793,7 @@ a.menu__link:focus-visible {
 
 .upload:hover,
 .upload.is-dragging {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .upload:focus-within {
@@ -880,7 +881,7 @@ a.menu__link:focus-visible {
 }
 
 .link__button:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .link__saved,
@@ -926,7 +927,7 @@ a.menu__link:focus-visible {
 }
 
 .link__form input:focus {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
   outline: none;
   text-align: left;
 }
@@ -936,8 +937,8 @@ a.menu__link:focus-visible {
   width: 77px;
   height: 39px;
   padding: 0;
-  background: var(--blue-bg);
-  border: 1px solid var(--blue);
+  background: var(--pick-bg);
+  border: 1px solid var(--pick-line);
   color: #554e4e;
   font-size: 20px;
 }
@@ -998,7 +999,7 @@ a.menu__link:focus-visible {
 }
 
 .setting__note a {
-  color: var(--blue);
+  color: var(--pick-line);
 }
 
 #retake-quiz {
@@ -1027,7 +1028,7 @@ a.menu__link:focus-visible {
 }
 
 .setting__button:hover {
-  border-color: var(--blue);
+  border-color: var(--pick-line);
 }
 
 .setting__button:focus-visible {
@@ -1072,7 +1073,7 @@ a.menu__link:focus-visible {
   width: 74px;
   height: 74px;
   overflow: hidden;
-  background: var(--blue-bg);
+  background: var(--pick-bg);
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--text);
