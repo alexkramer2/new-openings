@@ -51,6 +51,15 @@ export const QUESTIONS = [
     options: ["Student / No Experience", "Less Than 1 Year", "1–3 Years", "3–5 Years", "5+ Years"]
   },
   {
+    id: "school",
+    label: "School",
+    type: "text",
+    optional: true,
+    title: "What School Do You Go To (or Did You Go To)?",
+    description: "We use this to help you find alumni from your school at the companies you save. Leave it blank to skip.",
+    placeholder: "University of Kansas"
+  },
+  {
     id: "locations",
     label: "Location",
     type: "places",

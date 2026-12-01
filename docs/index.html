@@ -139,8 +139,21 @@
           </div>
           <!-- for applications the extension couldn't detect -->
           <button class="card__mark" type="button">Mark Applied</button>
+          <button class="card__people-button" type="button" aria-expanded="false" title="People to reach out to">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
           <button class="card__info-button" type="button" aria-expanded="false">Info</button>
           </div>
+        </div>
+
+        <!-- People: LinkedIn searches for contacts at the company, over the card -->
+        <div class="card__about card__people" hidden>
+          <p class="card__about-title"></p>
+          <ul class="people"></ul>
+          <button class="card__about-close" type="button">Close</button>
         </div>
 
         <!-- Info: the job description, over the card -->

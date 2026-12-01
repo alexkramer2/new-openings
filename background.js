@@ -1,6 +1,6 @@
 import { seedSampleJobs, updateBadge } from "./lib/store.js";
 import { checkForJobs } from "./lib/checker.js";
-import { signIn, savePendingJob, SITE_URL, getAccount } from "./lib/account.js";
+import { signIn, savePendingJob, SITE_URL, getAccount, syncProfile } from "./lib/account.js";
 import { recordOpenedJob, markAppliedFromPage } from "./lib/applied.js";
 
 const ALARM = "check-jobs";
@@ -29,6 +29,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 // "Check now" from the popup, or the quiz finishing with new answers.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "check-now") {
+    syncProfile(); // the quiz may have a new school
     checkForJobs({ force: true }).then(sendResponse, (error) => sendResponse({ error: error.message }));
     return true; // keep the channel open for the async reply
   }
@@ -59,6 +60,7 @@ async function finishSignIn() {
   await chrome.storage.local.remove("signInError");
   try {
     await signIn();
+    syncProfile();
     const saved = await savePendingJob();
     // Show them their list, with the job they just saved on it.
     if (saved) chrome.tabs.create({ url: SITE_URL });

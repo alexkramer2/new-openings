@@ -471,14 +471,14 @@ a.menu__link:focus-visible {
 }
 
 /* applied jobs fade back so the ones still to apply stand out */
-.card.is-applied > :not(.card__applied, .card__undo, .card__info-button) {
+.card.is-applied > :not(.card__applied, .card__undo, .card__info-button, .card__people-button) {
   opacity: 0.55;
   transition: opacity 160ms ease;
 }
 
 /* on hover the card stays faded a little so Undo stands out in the middle */
-.card.is-applied:hover > :not(.card__applied, .card__undo, .card__info-button),
-.card.is-applied:focus-within > :not(.card__applied, .card__undo, .card__info-button) {
+.card.is-applied:hover > :not(.card__applied, .card__undo, .card__info-button, .card__people-button),
+.card.is-applied:focus-within > :not(.card__applied, .card__undo, .card__info-button, .card__people-button) {
   opacity: 0.35;
 }
 
@@ -1323,6 +1323,85 @@ a.menu__link:focus-visible {
 .card__about-close:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 1px;
+}
+
+/* person icon, just left of Info */
+.card__people-button {
+  position: absolute;
+  right: 86px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 0.5px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.card__people-button[hidden] {
+  display: none;
+}
+
+.card__people-button:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.card__people-button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* the People panel: a list of LinkedIn links */
+.people {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  margin: 2px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.people__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.people__link::after {
+  content: "↗";
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.people__link:hover {
+  text-decoration: underline;
+}
+
+.people__link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.people__missing {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-upcoming);
+  font-size: 13px;
+}
+
+.people__missing small {
+  font-size: 11px;
 }
 
 /* the description panel covers the card */

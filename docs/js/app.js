@@ -19,6 +19,7 @@ const emptyTemplate = document.getElementById("empty-card");
 
 let savedJobs = [];
 let loadError = "";
+let school = ""; // from the quiz, through the account's profile (for the alumni link)
 
 // Each row's `job` is the card as the extension showed it when it was saved
 // (including match % and tag colors); `rowId` is kept so it can be removed.
@@ -156,6 +157,7 @@ function renderCard(job, index) {
   });
 
   setUpInfo(card, job);
+  setUpPeople(card, job);
   return card;
 }
 
@@ -348,6 +350,7 @@ if (!DEMO) {
 }
 
 if (DEMO || signedIn) {
+  school = await loadSchool();
   savedJobs = await loadSaved();
   syncControls();
   render();
@@ -356,8 +359,8 @@ if (DEMO || signedIn) {
 // Info: the description is hidden on the card; Info shows it over the card.
 function setUpInfo(card, job) {
   const button = card.querySelector(".card__info-button");
-  const about = card.querySelector(".card__about");
-  const close = card.querySelector(".card__about-close");
+  const about = card.querySelector(".card__about:not(.card__people)");
+  const close = about.querySelector(".card__about-close");
   const text = (job.description ?? "").trim();
   button.setAttribute("aria-label", `Show the description for ${job.title}`);
   card.querySelector(".card__about-title").textContent = job.title ?? "";
@@ -374,4 +377,78 @@ function setUpInfo(card, job) {
   about.addEventListener("keydown", (event) => {
     if (event.key === "Escape") show(false);
   });
+}
+
+// ---------- People to reach out to (LinkedIn searches; nothing is looked up here) ----------
+
+
+function linkedInPeople(keywords) {
+  return `https://www.linkedin.com/search/results/people/?${new URLSearchParams({ keywords })}`;
+}
+
+function peopleLinks(job) {
+  const company = (job.company ?? "").trim();
+  const field = (job.field ?? "").trim();
+  const links = [];
+  if (field) links.push({ label: `${field} people at ${company}`, url: linkedInPeople(`${field} ${company}`) });
+  links.push({ label: `Recruiters at ${company}`, url: linkedInPeople(`recruiter ${company}`) });
+  if (school) links.push({ label: `${school} alumni at ${company}`, url: linkedInPeople(`${company} ${school}`) });
+  else links.push({ label: "Alumni from your school", note: "Add your school in the quiz to see this." });
+  links.push({ label: `Everyone at ${company}`, url: linkedInPeople(company) });
+  return links;
+}
+
+function setUpPeople(card, job) {
+  const button = card.querySelector(".card__people-button");
+  const panel = card.querySelector(".card__people");
+  const close = panel.querySelector(".card__about-close");
+  const list = panel.querySelector(".people");
+  button.setAttribute("aria-label", `People to reach out to at ${job.company}`);
+  if (!job.company) {
+    button.hidden = true;
+    return;
+  }
+  panel.querySelector(".card__about-title").textContent = `People at ${job.company}`;
+
+  const fill = () => {
+    list.replaceChildren(
+      ...peopleLinks(job).map((item) => {
+        const li = document.createElement("li");
+        if (item.url) {
+          const a = Object.assign(document.createElement("a"), {
+            className: "people__link",
+            href: item.url,
+            target: "_blank",
+            rel: "noopener",
+            textContent: item.label
+          });
+          li.append(a);
+        } else {
+          li.className = "people__missing";
+          li.append(Object.assign(document.createElement("span"), { textContent: item.label }));
+          li.append(Object.assign(document.createElement("small"), { textContent: item.note }));
+        }
+        return li;
+      })
+    );
+  };
+
+  const show = (open) => {
+    if (open) fill();
+    panel.hidden = !open;
+    card.classList.toggle("is-showing-info", open);
+    button.setAttribute("aria-expanded", String(open));
+    (open ? close : button).focus();
+  };
+  button.addEventListener("click", () => show(true));
+  close.addEventListener("click", () => show(false));
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") show(false);
+  });
+}
+
+async function loadSchool() {
+  if (DEMO) return "University of Kansas";
+  const { data, error } = await supabase.from("profiles").select("school").maybeSingle();
+  return error ? "" : data?.school ?? "";
 }

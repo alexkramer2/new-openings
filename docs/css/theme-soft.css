@@ -360,6 +360,7 @@ a.menu__link:hover {
 }
 
 /* Info button and the description panel */
+.card__people-button,
 .card__info-button,
 .card__about-close {
   background: var(--soft-bg);
@@ -370,6 +371,7 @@ a.menu__link:hover {
   transition: box-shadow 140ms ease;
 }
 
+.card__people-button:hover,
 .card__info-button:hover,
 .card__about-close:hover {
   box-shadow: var(--pressed-small);
