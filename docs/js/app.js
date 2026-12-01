@@ -52,12 +52,31 @@ async function setPinned(job, pinned) {
   job.pinned = pinned;
   job.pinnedAt = pinned ? new Date().toISOString() : null;
   if (DEMO || !job.rowId) return true;
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("saved_jobs")
     .update({ pinned, pinned_at: job.pinnedAt })
-    .eq("id", job.rowId);
-  if (error) Object.assign(job, previous);
-  return !error;
+    .eq("id", job.rowId)
+    .select("id");
+  // No error but nothing changed means the database didn't allow it.
+  const failed = error || !data?.length;
+  if (failed) {
+    Object.assign(job, previous);
+    notify(`Couldn’t ${pinned ? "pin" : "unpin"} that job${error ? `: ${error.message}` : "."} Try refreshing the page.`);
+  }
+  return !failed;
+}
+
+// A short message above the filters (for things that didn't save).
+function notify(message) {
+  let note = document.getElementById("notice");
+  if (!note) {
+    note = Object.assign(document.createElement("p"), { id: "notice", className: "notice" });
+    note.setAttribute("role", "status");
+    document.getElementById("filters").before(note);
+  }
+  note.textContent = message;
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => note.remove(), 8000);
 }
 
 // Mark Applied / Undo: "applied" or back to "saved" (to apply).
@@ -156,10 +175,7 @@ function renderCard(job, index) {
     pin.disabled = true;
     const ok = await setPinned(job, !job.pinned);
     pin.disabled = false;
-    if (!ok) {
-      pin.title = "Couldn’t pin. Try again.";
-      return;
-    }
+    if (!ok) return; // notify() already said why
     render();
     // keep keyboard focus on the same job's pin after it moves
     [...grid.querySelectorAll(".card")]
