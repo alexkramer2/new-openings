@@ -63,10 +63,172 @@ button {
 
 /* Page: menu on the left, saved jobs on the right */
 
+/* Logo + EMPLOY across the top (Figma 78:311). One image, so the briefcase
+   and the word always keep their Figma size and position relative to each
+   other; the whole logo only shrinks on narrower windows. */
+/* left edge lines up with the side menu (the page's 41px left padding) */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 100px 44px 0 41px;
+}
+
+/* + button (top right) and its link dropdown */
+.add-job {
+  position: relative;
+  flex: none;
+}
+
+/* sits at the end of the filter row, the same height as the filters */
+.add-job__button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  transition: transform 160ms ease;
+}
+
+.add-job__button:hover {
+  border-color: var(--pick-line);
+}
+
+.add-job__button.is-open svg {
+  transform: rotate(45deg);
+}
+
+.add-job__button svg {
+  transition: transform 160ms ease;
+}
+
+.add-job__button:focus-visible,
+.add-job__add:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.add-job__panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 420px;
+  padding: 20px 22px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  animation: about-in 160ms ease-out;
+}
+
+.add-job__panel[hidden] {
+  display: none;
+}
+
+.add-job__label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+
+.add-job__row {
+  display: flex;
+  gap: 10px;
+}
+
+.add-job__input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.add-job__input:focus {
+  border-color: var(--pick-line);
+  outline: none;
+}
+
+.add-job__add {
+  flex: none;
+  width: 80px;
+  height: 42px;
+  padding: 0;
+  background: var(--pick-bg);
+  border: 1px solid var(--pick-line);
+  color: var(--text);
+  font-size: 17px;
+}
+
+.add-job__status {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.add-job__status:empty {
+  display: none;
+}
+
+/* match circle for a job added by link: gray, says "Added" */
+.match.is-none {
+  --ring: var(--line);
+  --ring-bg: var(--card-bg);
+}
+
+.match.is-none .match__percent {
+  color: var(--text-upcoming);
+}
+
+/* a newly added card glows briefly */
+.card.is-new {
+  animation: card-in 280ms ease-out both, new-glow 1.6s ease-out 300ms;
+}
+
+@keyframes new-glow {
+  0% {
+    box-shadow: 0 0 0 3px var(--pick-line);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+.brand__link {
+  display: inline-block;
+  border-radius: 12px;
+}
+
+.brand__logo {
+  display: block;
+  width: min(922px, 60vw);
+  height: auto;
+}
+
+/* without the soft theme the logo is simply black */
+.brand__logo {
+  filter: brightness(0);
+}
+
+.brand__link:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 8px;
+}
+
 .page {
   display: grid;
   grid-template-columns: 304px minmax(0, 1fr);
-  padding: 183px 44px 80px 41px;
+  padding: 60px 44px 80px 41px;
 }
 
 /* Left menu */
@@ -627,6 +789,10 @@ a.menu__link:focus-visible {
 
 .card__meta img {
   flex: none;
+}
+
+.card__meta[hidden] {
+  display: none;
 }
 
 .card__description {
@@ -2211,12 +2377,11 @@ a.menu__link:focus-visible {
 }
 
 /* Cover Letter page: both panels fill the screen exactly, so there's no
-   scrolling; the letter box and the preview stretch to whatever room is left.
-   183px (top of page) + 80px (bottom) = 263px. */
+   scrolling; the letter box and the preview stretch to whatever room is left. */
 /* the tabs take 64px above the panels */
 .letter,
 .single {
-  height: calc(100vh - 263px - 64px);
+  height: calc(100vh - 342px - 80px); /* logo + gap + tabs end at 342px; 80px below */
   min-height: 480px;
   margin-top: 0;
   align-items: stretch;
@@ -2277,9 +2442,168 @@ a.menu__link:focus-visible {
   font-size: 18px;
 }
 
+/* ---------- Trash ---------- */
+
+/* the round trash button, fixed in the bottom-right corner */
+.trash-button {
+  position: fixed;
+  z-index: 30;
+  right: 36px;
+  bottom: 36px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.trash-button:hover {
+  border-color: var(--pick-line);
+}
+
+.trash-button[aria-pressed="true"] {
+  background: var(--pick-bg);
+}
+
+.trash-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.trash-button__count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: var(--text);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.trash-button__count[hidden] {
+  display: none;
+}
+
+/* trash view: a header replaces the counts and filters */
+.is-trash-view .progress,
+.is-trash-view .filters {
+  display: none;
+}
+
+.trash-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 44px;
+}
+
+.trash-bar[hidden] {
+  display: none;
+}
+
+.trash-bar__title {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.trash-bar__title span {
+  margin-left: 8px;
+  color: var(--text-upcoming);
+  font-size: 20px;
+}
+
+.trash-bar__back,
+.trash-bar__empty,
+.card__trash-button {
+  height: 40px;
+  padding: 0 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 17px;
+}
+
+.trash-bar__empty {
+  margin-left: auto;
+  color: #c62d24;
+}
+
+.trash-bar__empty[hidden] {
+  display: none;
+}
+
+.trash-bar__back:focus-visible,
+.trash-bar__empty:focus-visible,
+.card__trash-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* cards in the trash: faded, with Restore and Delete instead of the usual buttons */
+.card.is-trashed > :not(.card__trash-actions, .card__about) {
+  opacity: 0.5;
+}
+
+.card.is-trashed .card__remove,
+.card.is-trashed .card__mark,
+.card.is-trashed .card__pin,
+.card.is-trashed .card__people-button,
+.card.is-trashed .card__undo {
+  display: none;
+}
+
+.card__trash-actions {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.card__trash-button {
+  height: 24px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.card__trash-button--delete {
+  color: #c62d24;
+}
+
 /* Narrow windows: menu goes across the top */
 
 @media (max-width: 760px) {
+  .brand {
+    padding: 28px 16px 0;
+  }
+
+  .brand__logo {
+    width: min(300px, 80vw);
+  }
+
+  .add-job__panel {
+    width: min(340px, calc(100vw - 32px));
+  }
+
+  .trash-button {
+    right: 16px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+  }
+
   .page {
     grid-template-columns: 1fr;
     padding: 32px 16px 48px;

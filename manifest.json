@@ -61,5 +61,9 @@
     "https://www.themuse.com/api/*",
     "https://api.adzuna.com/*",
     "https://jsearch.p.rapidapi.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ]
 }

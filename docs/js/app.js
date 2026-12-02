@@ -27,7 +27,8 @@ async function loadSaved() {
   if (DEMO) return params.has("empty") ? [] : SAMPLE_SAVED_JOBS;
   const query = (columns) =>
     supabase.from("saved_jobs").select(columns).order("saved_at", { ascending: false });
-  let { data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at");
+  let { data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at");
+  if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at"));
   // Before newer columns exist in the database, load without them.
   if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at"));
   if (error) ({ data, error } = await query("id, job, saved_at"));
@@ -42,7 +43,8 @@ async function loadSaved() {
     status: row.status ?? "saved",
     appliedAt: row.applied_at ?? null,
     pinned: Boolean(row.pinned),
-    pinnedAt: row.pinned_at ?? null
+    pinnedAt: row.pinned_at ?? null,
+    trashedAt: row.trashed_at ?? null
   }));
 }
 
@@ -93,11 +95,52 @@ async function setStatus(job, status) {
   return !error;
 }
 
-async function removeSaved(job) {
-  savedJobs = savedJobs.filter((j) => j !== job);
-  if (DEMO || !job.rowId) return true;
-  const { error } = await supabase.from("saved_jobs").delete().eq("id", job.rowId);
-  return !error;
+// ---------- Trash: ✕ moves a job here; it can be restored or deleted for good ----------
+
+let trashedJobs = [];
+let inTrash = location.hash === "#trash";
+
+async function setTrashed(job, trashed) {
+  const trashedAt = trashed ? new Date().toISOString() : null;
+  if (!DEMO && job.rowId) {
+    const { data, error } = await supabase
+      .from("saved_jobs")
+      .update({ trashed_at: trashedAt })
+      .eq("id", job.rowId)
+      .select("id");
+    if (error || !data?.length) {
+      notify(
+        error && /trashed_at/.test(error.message)
+          ? "The trash isn’t set up yet, so the job wasn’t moved."
+          : "Couldn’t move that job. Try refreshing the page."
+      );
+      return false;
+    }
+  }
+  job.trashedAt = trashedAt;
+  if (trashed) {
+    savedJobs = savedJobs.filter((j) => j !== job);
+    trashedJobs.unshift(job);
+  } else {
+    trashedJobs = trashedJobs.filter((j) => j !== job);
+    savedJobs.push(job);
+  }
+  return true;
+}
+
+async function deleteForever(jobs) {
+  if (!DEMO) {
+    const ids = jobs.map((job) => job.rowId).filter(Boolean);
+    if (ids.length) {
+      const { error } = await supabase.from("saved_jobs").delete().in("id", ids);
+      if (error) {
+        notify("Couldn’t delete. Try again.");
+        return false;
+      }
+    }
+  }
+  trashedJobs = trashedJobs.filter((j) => !jobs.includes(j));
+  return true;
 }
 
 let typeFilter = "Any";
@@ -115,11 +158,16 @@ function matchLevel(percent) {
 
 function renderCard(job, index) {
   const card = cardTemplate.content.firstElementChild.cloneNode(true);
+  card.dataset.jobId = job.id ?? "";
   card.style.animationDelay = `${Math.min(index, 12) * 40}ms`;
 
   // textContent (not innerHTML) so text from job sites can't inject markup
   for (const el of card.querySelectorAll("[data-field]")) {
     el.textContent = job[el.dataset.field] ?? NOT_LISTED[el.dataset.field] ?? "";
+  }
+  // company / location rows with nothing in them (jobs added by link) are hidden
+  for (const meta of card.querySelectorAll(".card__meta")) {
+    meta.hidden = !meta.querySelector("[data-field]").textContent.trim();
   }
 
   // Green fits the quiz answers; gray doesn't fit or wasn't listed.
@@ -189,29 +237,70 @@ function renderCard(job, index) {
 
   const match = card.querySelector(".match");
   const arc = card.querySelector(".match__arc");
-  match.classList.add(matchLevel(job.match));
-  match.setAttribute("aria-label", `${job.match}% match`);
-  card.querySelector(".match__percent").textContent = `${job.match}%`;
   arc.style.strokeDasharray = ARC_LENGTH;
   arc.style.strokeDashoffset = ARC_LENGTH;
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      arc.style.strokeDashoffset = ARC_LENGTH * (1 - job.match / 100);
-    })
-  );
+  if (typeof job.match === "number") {
+    match.classList.add(matchLevel(job.match));
+    match.setAttribute("aria-label", `${job.match}% match`);
+    card.querySelector(".match__percent").textContent = `${job.match}%`;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        arc.style.strokeDashoffset = ARC_LENGTH * (1 - job.match / 100);
+      })
+    );
+  } else {
+    // a job you added by link: no quiz match, so the circle just says "Added"
+    match.classList.add("is-none");
+    match.setAttribute("aria-label", "Added by you, no match score");
+    card.querySelector(".match__percent").textContent = "—";
+    card.querySelector(".match__word").textContent = "Added";
+  }
 
   const remove = card.querySelector(".card__remove");
-  remove.setAttribute("aria-label", `Remove ${job.title} from your list`);
+  remove.setAttribute("aria-label", `Move ${job.title} to the trash`);
+  remove.title = "Move to trash";
   remove.addEventListener("click", async () => {
     card.classList.add("is-leaving");
-    const ok = await removeSaved(job);
-    if (!ok) {
-      // Put it back if the database refused.
-      savedJobs.push(job);
-      loadError = "That job couldn’t be removed. Try again.";
+    if (!(await setTrashed(job, true))) card.classList.remove("is-leaving");
+    else {
+      renderTrashButton();
+      setTimeout(render, 200); // let the card slide out first
     }
-    render();
   });
+
+  // In the trash: Restore and Delete Forever instead of the usual buttons.
+  if (job.trashedAt) {
+    card.classList.add("is-trashed");
+    const actions = document.createElement("div");
+    actions.className = "card__trash-actions";
+    const restore = Object.assign(document.createElement("button"), {
+      className: "card__trash-button",
+      type: "button",
+      textContent: "Restore"
+    });
+    restore.setAttribute("aria-label", `Restore ${job.title} to Saved Jobs`);
+    restore.addEventListener("click", async () => {
+      if (await setTrashed(job, false)) {
+        renderTrashButton();
+        render();
+      }
+    });
+    const destroy = Object.assign(document.createElement("button"), {
+      className: "card__trash-button card__trash-button--delete",
+      type: "button",
+      textContent: "Delete"
+    });
+    destroy.setAttribute("aria-label", `Delete ${job.title} forever`);
+    destroy.addEventListener("click", async () => {
+      if (!confirm(`Delete “${job.title}” forever? This can’t be undone.`)) return;
+      if (await deleteForever([job])) {
+        renderTrashButton();
+        render();
+      }
+    });
+    actions.append(restore, destroy);
+    card.append(actions);
+  }
 
   setUpInfo(card, job);
   setUpPeople(card, job);
@@ -320,13 +409,20 @@ payToggle.addEventListener("click", () => {
 
 const SORTS = {
   // Best Match: jobs still to apply for first, then applied ones, each by match.
-  match: (a, b) => (a.job.status === "applied") - (b.job.status === "applied") || b.match - a.match,
+  match: (a, b) =>
+    (a.job.status === "applied") - (b.job.status === "applied") || (b.match ?? -1) - (a.match ?? -1),
   newest: (a, b) => (b.savedAt ?? "").localeCompare(a.savedAt ?? "") || a.order - b.order,
-  pay: (a, b) => yearlyPay(b.pay) - yearlyPay(a.pay) || b.match - a.match,
+  pay: (a, b) => yearlyPay(b.pay) - yearlyPay(a.pay) || (b.match ?? -1) - (a.match ?? -1),
   company: (a, b) => (a.company ?? "").localeCompare(b.company ?? "")
 };
 
 function render() {
+  document.body.classList.toggle("is-trash-view", inTrash);
+  trashBar.hidden = !inTrash;
+  if (inTrash) {
+    renderTrash();
+    return;
+  }
   // Jobs whose type wasn't listed only show under "Any".
   const jobs = savedJobs
     .map((job, order) => ({ job, order, savedAt: job.savedAt, match: job.match, pay: job.pay, company: job.company }))
@@ -345,6 +441,54 @@ function render() {
   grid.replaceChildren(...(jobs.length ? jobs.map(renderCard) : [renderEmpty()]));
   renderProgress();
 }
+
+// ---------- Trash view and the trash button (bottom right) ----------
+
+const trashBar = document.getElementById("trash-bar");
+const trashButton = document.getElementById("trash-button");
+const trashCount = trashButton.querySelector(".trash-button__count");
+
+function renderTrash() {
+  const jobs = [...trashedJobs].sort((a, b) => (b.trashedAt ?? "").localeCompare(a.trashedAt ?? ""));
+  document.getElementById("trash-count").textContent =
+    jobs.length === 1 ? "1 job" : `${jobs.length} jobs`;
+  document.getElementById("empty-trash").hidden = !jobs.length;
+  if (jobs.length) {
+    grid.replaceChildren(...jobs.map(renderCard));
+  } else {
+    const empty = emptyTemplate.content.firstElementChild.cloneNode(true);
+    empty.querySelector(".empty__title").textContent = "Trash is empty";
+    empty.querySelector(".empty__body").textContent = "Jobs you remove with ✕ show up here, so you can bring them back.";
+    grid.replaceChildren(empty);
+  }
+}
+
+function renderTrashButton() {
+  trashCount.hidden = !trashedJobs.length;
+  trashCount.textContent = String(trashedJobs.length);
+  trashButton.setAttribute("aria-pressed", String(inTrash));
+  trashButton.setAttribute("aria-label", inTrash ? "Back to Saved Jobs" : `Trash (${trashedJobs.length})`);
+  trashButton.title = inTrash ? "Back to Saved Jobs" : "Trash";
+}
+
+function showTrash(open) {
+  inTrash = open;
+  history.replaceState(null, "", open ? "#trash" : location.pathname + location.search);
+  renderTrashButton();
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+trashButton.addEventListener("click", () => showTrash(!inTrash));
+document.getElementById("trash-back").addEventListener("click", () => showTrash(false));
+document.getElementById("empty-trash").addEventListener("click", async () => {
+  const n = trashedJobs.length;
+  if (!n || !confirm(`Delete ${n === 1 ? "this job" : `all ${n} jobs`} in the trash forever? This can’t be undone.`)) return;
+  if (await deleteForever([...trashedJobs])) {
+    renderTrashButton();
+    render();
+  }
+});
 
 // "4 to apply · 2 applied" above the filters. Clicking one shows just those;
 // clicking it again shows everything.
@@ -669,6 +813,227 @@ async function loadSchool() {
   return error ? "" : data?.school ?? "";
 }
 
+// ---------- + : add a job from a link ----------
+// The website can't open other sites to read a job page, so the card's title
+// and company are worked out from the link itself (most job links include them).
+
+const SITE_NAMES = {
+  "linkedin.com": "LinkedIn",
+  "indeed.com": "Indeed",
+  "glassdoor.com": "Glassdoor",
+  "handshake.com": "Handshake",
+  "joinhandshake.com": "Handshake",
+  "ziprecruiter.com": "ZipRecruiter",
+  "monster.com": "Monster",
+  "wellfound.com": "Wellfound"
+};
+const FILLER = /^(jobs?|careers?|career-site|view|apply|details?|position|posting|opening|en|en-us|us|search|external|o|p|j|r)$/i;
+
+function titleCase(text) {
+  const small = /^(a|an|and|at|for|in|of|on|or|the|to)$/i;
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w, i) => {
+      if (/^(ux|ui|qa|hr|it|ai|ml|ios|seo|vp)$/i.test(w)) return w.toUpperCase();
+      if (i > 0 && small.test(w)) return w.toLowerCase();
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    })
+    .join(" ");
+}
+
+function fromSlug(part) {
+  let text = part;
+  try {
+    text = decodeURIComponent(part);
+  } catch {}
+  return text
+    .replace(/[-_+]+/g, " ")
+    .replace(/\b\w*\d\w*\b/g, " ") // ids like 3812345678 or R0012345
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// words that show a piece of the link is a job title
+const JOB_WORDS =
+  /\b(designer|engineer|developer|manager|intern|internship|analyst|specialist|assistant|coordinator|associate|lead|director|scientist|researcher|nurse|technician|representative|consultant|writer|editor|teacher|accountant|architect|administrator|officer|strategist|producer|artist|planner|advisor|recruiter|marketer|marketing|sales|support|design)\b/i;
+
+export function jobFromLink(rawUrl) {
+  const url = new URL(rawUrl);
+  const host = url.hostname.replace(/^www\./, "");
+  const parts = url.pathname.split("/").filter(Boolean);
+  const site = Object.entries(SITE_NAMES).find(([domain]) => host === domain || host.endsWith(`.${domain}`))?.[1];
+
+  // company: from the application site's address, or the company's own domain
+  let company = "";
+  if (/greenhouse\.io$|lever\.co$|ashbyhq\.com$|smartrecruiters\.com$|workable\.com$/.test(host)) {
+    company = parts[0] === "embed" ? url.searchParams.get("for") ?? "" : parts[0] ?? "";
+  } else if (/myworkdayjobs\.com$/.test(host)) {
+    company = host.split(".")[0];
+  } else if (!site) {
+    const labels = host.split(".");
+    company = labels.length > 1 ? labels[labels.length - 2] : labels[0];
+  }
+
+  // title: the most word-like piece of the path ("ux-designer-at-garmin-3812")
+  // (a piece counts if it has a job word like "designer", or at least two words)
+  let title = "";
+  const score = (p) => (JOB_WORDS.test(p) ? 10 : 0) + p.split(" ").length;
+  const words = parts
+    .map(fromSlug)
+    .filter((p) => /[a-z]{2,}/i.test(p) && !FILLER.test(p) && p.toLowerCase() !== company.toLowerCase())
+    .filter((p) => JOB_WORDS.test(p) || p.split(" ").length >= 2);
+  if (words.length) title = words.sort((a, b) => score(b) - score(a))[0];
+  const at = title.match(/^(.*?)\s+at\s+(.+)$/i); // "ux designer at garmin"
+  if (at) {
+    title = at[1];
+    if (!company) company = at[2];
+  }
+
+  return {
+    title: title ? titleCase(title) : "Saved Job",
+    company: company ? titleCase(fromSlug(company)) : site ?? host,
+    source: site ?? host
+  };
+}
+
+const addButton = document.getElementById("add-job-button");
+const addPanel = document.getElementById("add-job-panel");
+const addInput = document.getElementById("add-job-url");
+const addStatus = document.getElementById("add-job-status");
+
+function showAddPanel(open) {
+  addPanel.hidden = !open;
+  addButton.setAttribute("aria-expanded", String(open));
+  addButton.classList.toggle("is-open", open);
+  if (open) {
+    addStatus.textContent = "";
+    addInput.focus();
+  }
+}
+
+addButton.addEventListener("click", () => showAddPanel(addPanel.hidden));
+addPanel.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    showAddPanel(false);
+    addButton.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!addPanel.hidden && !event.target.closest(".add-job")) showAddPanel(false);
+});
+
+addPanel.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const typed = addInput.value.trim();
+  const href = cleanUrl(typed);
+  if (!href) {
+    addStatus.textContent = "That doesn’t look like a link. Copy it from your browser’s address bar.";
+    return;
+  }
+  if (savedJobs.some((job) => job.url === href)) {
+    addStatus.textContent = "That job is already on your list.";
+    return;
+  }
+  const guess = jobFromLink(href);
+
+  // With the extension: it reads the job's page, scores it with your quiz and
+  // saves it. Without it (or if the page can't be read): a card from the link.
+  addStatus.textContent = "Reading the job page…";
+  const viaExtension = await askExtensionToAdd(href, guess);
+  if (viaExtension?.ok) {
+    const all = await loadSaved();
+    savedJobs = all.filter((j) => !j.trashedAt);
+    trashedJobs = all.filter((j) => j.trashedAt);
+    if (DEMO) savedJobs.push({ ...viaExtension.job, status: "saved", savedAt: new Date().toISOString() });
+    finishAdding(viaExtension.job.id);
+    if (viaExtension.from !== "posting") notify("Added. That page didn’t list every detail, so some tags say “not listed.”");
+    return;
+  }
+  if (viaExtension?.error === "needs-permission") {
+    addStatus.textContent = "Click Allow in the tab that just opened, then press Add again.";
+    return;
+  }
+  const reason = {
+    "signed-out": "Sign in to the extension to fill in the details and match %.",
+    unreadable: "That site doesn’t let us read the job page, so the details come from the link.",
+    "save-failed": "",
+    failed: ""
+  }[viaExtension?.error];
+
+  const job = {
+    id: `added-${Date.now().toString(36)}`,
+    title: guess.title,
+    company: guess.company,
+    location: null,
+    type: null,
+    field: null,
+    setting: null,
+    pay: null,
+    description: "",
+    url: href,
+    source: guess.source,
+    postedAt: null,
+    match: null,
+    fits: {},
+    added: true
+  };
+
+  addStatus.textContent = "Adding…";
+  if (!DEMO) {
+    const { data, error } = await supabase
+      .from("saved_jobs")
+      .insert({ job_id: job.id, job })
+      .select("id, saved_at")
+      .single();
+    if (error) {
+      addStatus.textContent = "Couldn’t add it. Try again.";
+      return;
+    }
+    job.rowId = data.id;
+    job.savedAt = data.saved_at;
+  } else {
+    job.savedAt = new Date().toISOString();
+  }
+  job.status = "saved";
+  savedJobs.push(job);
+  finishAdding(job.id);
+  if (reason) notify(`Added from the link. ${reason}`);
+  else if (viaExtension === null) notify("Added from the link. With the New Openings extension, added jobs get their full details and a match %.");
+});
+
+function finishAdding(jobId) {
+  addInput.value = "";
+  showAddPanel(false);
+  syncControls();
+  render();
+  const card = [...grid.querySelectorAll(".card")].find((c) => c.dataset.jobId === jobId);
+  card?.scrollIntoView({ behavior: "smooth", block: "center" });
+  card?.classList.add("is-new");
+}
+
+// Sends the link to the extension (lib/site-bridge.js) and waits for its answer.
+// Resolves null when the extension isn't installed or doesn't answer in time.
+function askExtensionToAdd(url, guess) {
+  if (document.documentElement.dataset.extension !== "installed") return Promise.resolve(null);
+  const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      window.removeEventListener("message", onAnswer);
+      resolve(null);
+    }, 25000);
+    function onAnswer(event) {
+      const data = event.data ?? {};
+      if (event.source !== window || data.source !== "new-openings-extension" || data.requestId !== requestId) return;
+      clearTimeout(timer);
+      window.removeEventListener("message", onAnswer);
+      resolve(data.result ?? null);
+    }
+    window.addEventListener("message", onAnswer);
+    window.postMessage({ source: "new-openings-site", type: "add-job-link", url, guess, requestId }, location.origin);
+  });
+}
+
 // ---------- Start (kept last, so everything above is ready): check sign-in, then load the list ----------
 
 syncFilter();
@@ -691,7 +1056,10 @@ if (!DEMO) {
 
 if (DEMO || signedIn) {
   [school] = await Promise.all([loadSchool(), loadContacts()]);
-  savedJobs = await loadSaved();
+  const all = await loadSaved();
+  savedJobs = all.filter((job) => !job.trashedAt);
+  trashedJobs = all.filter((job) => job.trashedAt);
+  renderTrashButton();
   syncControls();
   render();
 }

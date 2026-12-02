@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Allow reading job pages · New Openings</title>
+    <link rel="stylesheet" href="permissions.css" />
+  </head>
+  <body>
+    <main class="ask">
+      <img src="../assets/logo.svg" width="72" height="72" alt="" />
+      <h1>Fill in jobs you add by link</h1>
+      <p>
+        When you add a job with <strong>+</strong> on your Saved Jobs page, New Openings can open that job’s page to
+        fill in the title, company, location, pay and description, and give it a match score from your quiz.
+      </p>
+      <p class="ask__small">
+        Chrome asks before an extension can read other websites. It only opens the job links you add, and only when
+        you add them.
+      </p>
+      <button id="allow" type="button">Allow</button>
+      <p class="ask__status" id="status" role="status"></p>
+    </main>
+    <script type="module" src="permissions.js"></script>
+  </body>
+</html>

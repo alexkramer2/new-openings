@@ -537,3 +537,89 @@ a.menu__link:hover {
   background: #dcdcdc;
   color: #4a4444;
 }
+
+/* ---------- Logo: the shapes are the page gray and stick out like the buttons ---------- */
+
+.brand__logo {
+  filter: drop-shadow(-5px -5px 6px rgba(255, 255, 255, 1)) drop-shadow(5px 5px 7px rgba(150, 150, 150, 0.6));
+}
+
+/* + button and its dropdown */
+.add-job__button {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised);
+  transition: box-shadow 160ms ease;
+}
+
+.add-job__button:hover,
+.add-job__button.is-open {
+  box-shadow: var(--pressed);
+}
+
+.add-job__panel {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: var(--raised);
+}
+
+.add-job__input {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--pressed-small);
+}
+
+.add-job__input:focus {
+  box-shadow: var(--pressed-small), 0 0 0 2px var(--line);
+}
+
+.add-job__add {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.add-job__add:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.card.is-new {
+  animation: card-in 280ms ease-out both;
+}
+
+/* Trash button and trash view */
+.trash-button {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised);
+  transition: box-shadow 160ms ease;
+}
+
+.trash-button:hover,
+.trash-button[aria-pressed="true"] {
+  background: var(--soft-bg);
+  box-shadow: var(--pressed);
+}
+
+.trash-bar__back,
+.trash-bar__empty,
+.card__trash-button {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.trash-bar__back:hover,
+.trash-bar__empty:hover,
+.card__trash-button:hover {
+  box-shadow: var(--pressed-small);
+}
+
+.card.is-trashed {
+  box-shadow: var(--pressed);
+}

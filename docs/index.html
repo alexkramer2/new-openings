@@ -6,11 +6,17 @@
     <title>Saved Jobs · New Openings</title>
     <meta name="description" content="Jobs you saved from the New Openings Chrome extension." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261201" />
+    <link rel="stylesheet" href="css/site.css?v=20261208" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261201" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261208" />
   </head>
   <body>
+    <!-- Logo and name (Figma node 78:311), above the menu and filters -->
+    <header class="brand">
+      <a class="brand__link" href="./" aria-label="Employ, go to Saved Jobs">
+        <img class="brand__logo" src="assets/employ-logo.svg" width="922" height="115" alt="Employ" />
+      </a>
+    </header>
     <div class="page">
       <!-- Left menu (Figma node 49:1163) -->
       <nav class="menu" aria-label="Main">
@@ -27,6 +33,13 @@
 
       <main class="main">
         <h1 class="visually-hidden">Saved Jobs</h1>
+
+        <!-- Trash view header (shown instead of the counts and filters) -->
+        <div class="trash-bar" id="trash-bar" hidden>
+          <button class="trash-bar__back" id="trash-back" type="button">← Saved Jobs</button>
+          <h2 class="trash-bar__title">Trash <span id="trash-count"></span></h2>
+          <button class="trash-bar__empty" id="empty-trash" type="button">Empty Trash</button>
+        </div>
 
         <!-- To apply / applied counts; clicking one filters to it -->
         <p class="progress" id="progress" hidden>
@@ -80,11 +93,37 @@
             <select id="location"><option value="">Location: Any</option></select>
           </label>
           <button class="filter filter--toggle" id="pay-toggle" type="button" aria-pressed="false">Meets My Pay</button>
+
+          <!-- + : add a job you found somewhere else, by its link -->
+          <div class="add-job">
+            <button class="add-job__button" id="add-job-button" type="button" aria-expanded="false" aria-controls="add-job-panel" title="Add a job from a link">
+              <svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true">
+                <path d="M13 4v18M4 13h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+              <span class="visually-hidden">Add a job from a link</span>
+            </button>
+            <form class="add-job__panel" id="add-job-panel" hidden>
+              <label class="add-job__label" for="add-job-url">Paste the link to a job</label>
+              <div class="add-job__row">
+                <input class="add-job__input" id="add-job-url" type="text" inputmode="url" autocomplete="off" placeholder="https://…" required />
+                <button class="add-job__add" type="submit">Add</button>
+              </div>
+              <p class="add-job__status" id="add-job-status" role="status"></p>
+            </form>
+          </div>
         </div>
 
         <section class="grid" id="job-grid" aria-label="Saved jobs" aria-live="polite"></section>
       </main>
     </div>
+
+    <!-- Trash button, bottom right: opens the jobs you removed with ✕ -->
+    <button class="trash-button" id="trash-button" type="button" aria-pressed="false" title="Trash">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 7h16M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1zM6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6" />
+      </svg>
+      <span class="trash-button__count" hidden></span>
+    </button>
 
     <template id="job-card">
       <article class="card">
@@ -206,6 +245,6 @@
     </template>
 
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/app.js?v=20261201"></script>
+    <script type="module" src="js/app.js?v=20261208"></script>
   </body>
 </html>

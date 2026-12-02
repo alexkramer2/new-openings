@@ -2,6 +2,7 @@ import { seedSampleJobs, updateBadge } from "./lib/store.js";
 import { checkForJobs } from "./lib/checker.js";
 import { signIn, savePendingJob, SITE_URL, getAccount, syncProfile } from "./lib/account.js";
 import { recordOpenedJob, markAppliedFromPage } from "./lib/applied.js";
+import { addJobFromLink } from "./lib/job-from-link.js";
 
 const ALARM = "check-jobs";
 
@@ -47,6 +48,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "application-submitted") {
     getAccount().then((account) => account && markAppliedFromPage(message));
     return;
+  }
+  // "+ Add a job from a link" on the website (sent by lib/site-bridge.js).
+  if (message?.type === "add-job-link") {
+    addJobFromLink(message.url, message.guess).then(sendResponse, () => sendResponse({ error: "failed" }));
+    return true;
   }
   // "Sign in with Google" in the popup. Runs here because the popup closes
   // when Google's sign-in window opens.
