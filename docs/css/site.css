@@ -75,36 +75,23 @@ button {
   padding: 100px 44px 0 41px;
 }
 
-/* + button (top right) and its link dropdown */
+/* "Add +" button: its own row under the filters, ending where the cards end
+   (js/app.js sets the row's width). Same size and look as the filters. */
+.add-job-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
 .add-job {
   position: relative;
   flex: none;
 }
 
-/* sits at the end of the filter row, the same height as the filters */
-.add-job__button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  color: var(--text);
-  transition: transform 160ms ease;
-}
-
-.add-job__button:hover {
+.add-job__button.is-open {
   border-color: var(--pick-line);
-}
-
-.add-job__button.is-open svg {
-  transform: rotate(45deg);
-}
-
-.add-job__button svg {
-  transition: transform 160ms ease;
+  background-color: var(--pick-bg);
+  color: var(--text);
 }
 
 .add-job__button:focus-visible,
@@ -2495,7 +2482,8 @@ a.menu__link:focus-visible {
 
 /* trash view: a header replaces the counts and filters */
 .is-trash-view .progress,
-.is-trash-view .filters {
+.is-trash-view .filters,
+.is-trash-view .add-job-row {
   display: none;
 }
 
@@ -2714,4 +2702,22 @@ a.menu__link:focus-visible {
     grid-template-columns: minmax(0, 316px);
     justify-content: center;
   }
+}
+
+/* ---------- Bigger cards: three across, the same card scaled up ----------
+   js/app.js sets --card-scale (row width ÷ the width of three 316 px cards)
+   and --card-columns. Each card keeps its 316 × 212 layout and is zoomed,
+   so the card and everything in it grow together. */
+#job-grid {
+  --card-scale: 1;
+  --card-columns: 3;
+  grid-template-columns: repeat(var(--card-columns), calc(316px * var(--card-scale)));
+  grid-auto-rows: calc(212px * var(--card-scale));
+  gap: calc(32px * var(--card-scale)) calc(25px * var(--card-scale));
+}
+
+#job-grid > .card {
+  zoom: var(--card-scale);
+  width: 316px;
+  height: 212px;
 }

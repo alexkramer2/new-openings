@@ -6,9 +6,9 @@
     <title>Saved Jobs · New Openings</title>
     <meta name="description" content="Jobs you saved from the New Openings Chrome extension." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261208" />
+    <link rel="stylesheet" href="css/site.css?v=20261212" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261208" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261212" />
   </head>
   <body>
     <!-- Logo and name (Figma node 78:311), above the menu and filters -->
@@ -93,24 +93,23 @@
             <select id="location"><option value="">Location: Any</option></select>
           </label>
           <button class="filter filter--toggle" id="pay-toggle" type="button" aria-pressed="false">Meets My Pay</button>
+        </div>
 
-          <!-- + : add a job you found somewhere else, by its link -->
-          <div class="add-job">
-            <button class="add-job__button" id="add-job-button" type="button" aria-expanded="false" aria-controls="add-job-panel" title="Add a job from a link">
-              <svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true">
-                <path d="M13 4v18M4 13h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-              </svg>
-              <span class="visually-hidden">Add a job from a link</span>
-            </button>
-            <form class="add-job__panel" id="add-job-panel" hidden>
-              <label class="add-job__label" for="add-job-url">Paste the link to a job</label>
-              <div class="add-job__row">
-                <input class="add-job__input" id="add-job-url" type="text" inputmode="url" autocomplete="off" placeholder="https://…" required />
-                <button class="add-job__add" type="submit">Add</button>
-              </div>
-              <p class="add-job__status" id="add-job-status" role="status"></p>
-            </form>
-          </div>
+        <div class="add-job-row" id="add-job-row">
+            <!-- Add + : add a job you found somewhere else, by its link (own row, right edge lines up with the cards) -->
+            <div class="add-job">
+              <button class="filter filter--toggle add-job__button" id="add-job-button" type="button" aria-expanded="false" aria-controls="add-job-panel" title="Add a job from a link">
+                Add +
+              </button>
+              <form class="add-job__panel" id="add-job-panel" hidden>
+                <label class="add-job__label" for="add-job-url">Paste the link to a job</label>
+                <div class="add-job__row">
+                  <input class="add-job__input" id="add-job-url" type="text" inputmode="url" autocomplete="off" placeholder="https://…" required />
+                  <button class="add-job__add" type="submit">Add</button>
+                </div>
+                <p class="add-job__status" id="add-job-status" role="status"></p>
+              </form>
+            </div>
         </div>
 
         <section class="grid" id="job-grid" aria-label="Saved jobs" aria-live="polite"></section>
@@ -245,6 +244,6 @@
     </template>
 
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/app.js?v=20261208"></script>
+    <script type="module" src="js/app.js?v=20261212"></script>
   </body>
 </html>

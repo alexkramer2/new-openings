@@ -342,8 +342,9 @@ a.menu__link:hover {
 /* ---------- Sign-in page ---------- */
 
 .signin__logo {
-  padding: 14px;
-  border-radius: 32px;
+  /* the Employ icon is its own rounded tile (corner = 53/268 of its size), raised */
+  padding: 0;
+  border-radius: 19.8%;
   box-shadow: var(--raised);
   box-sizing: content-box;
 }
@@ -544,17 +545,9 @@ a.menu__link:hover {
   filter: drop-shadow(-5px -5px 6px rgba(255, 255, 255, 1)) drop-shadow(5px 5px 7px rgba(150, 150, 150, 0.6));
 }
 
-/* + button and its dropdown */
-.add-job__button {
-  background: var(--soft-bg);
-  border: 0;
-  box-shadow: var(--raised);
-  transition: box-shadow 160ms ease;
-}
-
-.add-job__button:hover,
+/* Add + button (styled as a filter) and its dropdown */
 .add-job__button.is-open {
-  box-shadow: var(--pressed);
+  box-shadow: var(--pressed-small);
 }
 
 .add-job__panel {

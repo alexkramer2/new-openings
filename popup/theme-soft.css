@@ -270,8 +270,9 @@ body {
 /* ---------- Sign-in prompt ---------- */
 
 .signin__logo {
-  padding: 8px;
-  border-radius: 18px;
+  /* the Employ icon is its own rounded tile (corner = 53/268 of its size), raised */
+  padding: 0;
+  border-radius: 19.8%;
   box-shadow: var(--raised);
   box-sizing: content-box;
 }

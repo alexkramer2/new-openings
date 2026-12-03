@@ -1034,6 +1034,29 @@ function askExtensionToAdd(url, guess) {
   });
 }
 
+// ---------- Card size: three across, each card the same design scaled up to fill the row ----------
+
+// Cards are laid out at 316 × 212 (25 px apart) and zoomed as a whole, so
+// everything inside keeps its exact proportions. The row of cards ends where the
+// filter dropdowns end (the right edge of "Meets My Pay"). Fewer columns on narrow windows.
+function fitCards() {
+  const left = grid.getBoundingClientRect().left;
+  const filterEdge = Math.max(0, ...[...document.querySelectorAll(".filters > .filter")].map((f) => f.getBoundingClientRect().right));
+  const width = Math.min(grid.clientWidth, filterEdge > left ? filterEdge - left : grid.clientWidth);
+  if (!width) return;
+  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  const scale = width / (columns * 316 + (columns - 1) * 25);
+  grid.style.setProperty("--card-columns", columns);
+  grid.style.setProperty("--card-scale", scale.toFixed(4));
+  // the "Add +" row ends where the cards end
+  const cardsWidth = scale * (columns * 316 + (columns - 1) * 25);
+  document.getElementById("add-job-row").style.width = `${cardsWidth}px`;
+}
+const cardSizer = new ResizeObserver(fitCards);
+cardSizer.observe(grid);
+document.querySelectorAll(".filters > .filter").forEach((f) => cardSizer.observe(f));
+fitCards();
+
 // ---------- Start (kept last, so everything above is ready): check sign-in, then load the list ----------
 
 syncFilter();
