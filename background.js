@@ -3,6 +3,7 @@ import { checkForJobs } from "./lib/checker.js";
 import { signIn, savePendingJob, SITE_URL, getAccount, syncProfile } from "./lib/account.js";
 import { recordOpenedJob, markAppliedFromPage } from "./lib/applied.js";
 import { addJobFromLink } from "./lib/job-from-link.js";
+import { checkRemovedJobs } from "./lib/removed-check.js";
 
 const ALARM = "check-jobs";
 
@@ -14,24 +15,34 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === chrome.runtime.OnInstalledReason.INSTALL) {
     chrome.tabs.create({ url: chrome.runtime.getURL("quiz/quiz.html") });
   }
-  checkForJobs();
+  checkAll();
 });
+
+// New jobs first, then whether saved postings have been taken down
+// (one after the other, since both keep counts in the same storage).
+async function checkAll(options) {
+  try {
+    return await checkForJobs(options);
+  } finally {
+    checkRemovedJobs(options).catch(() => {});
+  }
+}
 
 chrome.runtime.onStartup.addListener(async () => {
   await updateBadge();
-  checkForJobs();
+  checkAll();
 });
 
 // Every hour: each service runs only if it's due (see lib/checker.js).
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM) checkForJobs();
+  if (alarm.name === ALARM) checkAll();
 });
 
 // "Check now" from the popup, or the quiz finishing with new answers.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "check-now") {
     syncProfile(); // the quiz may have a new school
-    checkForJobs({ force: true }).then(sendResponse, (error) => sendResponse({ error: error.message }));
+    checkAll({ force: true }).then(sendResponse, (error) => sendResponse({ error: error.message }));
     return true; // keep the channel open for the async reply
   }
   // "Retake Quiz" on the website's Settings page (sent by lib/site-bridge.js).

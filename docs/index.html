@@ -6,9 +6,9 @@
     <title>Saved Jobs · New Openings</title>
     <meta name="description" content="Jobs you saved from the New Openings Chrome extension." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261212" />
+    <link rel="stylesheet" href="css/site.css?v=20261213" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261212" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261213" />
   </head>
   <body>
     <!-- Logo and name (Figma node 78:311), above the menu and filters -->
@@ -142,6 +142,18 @@
           <span>Applied</span>
         </div>
         <button class="card__undo" type="button" hidden>Undo</button>
+
+        <!-- Removed: the posting was taken down. Red banner; Send to Trash / Keep show in the middle on hover -->
+        <div class="card__removed" hidden>
+          <svg width="11" height="11" viewBox="0 0 8 8" aria-hidden="true">
+            <path d="M1 1l6 6M7 1L1 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>Removed</span>
+        </div>
+        <div class="card__removed-actions" hidden>
+          <button class="card__removed-trash" type="button">Send to Trash</button>
+          <button class="card__removed-keep" type="button">Keep</button>
+        </div>
         <button class="card__remove" type="button" title="Remove from your list">
           <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
             <path d="M1 1l6 6M7 1L1 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
@@ -244,6 +256,6 @@
     </template>
 
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/app.js?v=20261212"></script>
+    <script type="module" src="js/app.js?v=20261213"></script>
   </body>
 </html>

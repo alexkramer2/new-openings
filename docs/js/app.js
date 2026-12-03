@@ -27,7 +27,10 @@ async function loadSaved() {
   if (DEMO) return params.has("empty") ? [] : SAMPLE_SAVED_JOBS;
   const query = (columns) =>
     supabase.from("saved_jobs").select(columns).order("saved_at", { ascending: false });
-  let { data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at");
+  let { data, error } = await query(
+    "id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at, removed_at, removed_kept"
+  );
+  if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at"));
   if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at"));
   // Before newer columns exist in the database, load without them.
   if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at"));
@@ -44,7 +47,9 @@ async function loadSaved() {
     appliedAt: row.applied_at ?? null,
     pinned: Boolean(row.pinned),
     pinnedAt: row.pinned_at ?? null,
-    trashedAt: row.trashed_at ?? null
+    trashedAt: row.trashed_at ?? null,
+    removedAt: row.removed_at ?? null,
+    removedKept: Boolean(row.removed_kept)
   }));
 }
 
@@ -93,6 +98,23 @@ async function setStatus(job, status) {
     .eq("id", job.rowId);
   if (error) Object.assign(job, previous);
   return !error;
+}
+
+// Removed posting → "Keep": stays on the list with the red banner, no longer faded.
+async function keepRemoved(job) {
+  if (!DEMO && job.rowId) {
+    const { data, error } = await supabase
+      .from("saved_jobs")
+      .update({ removed_kept: true })
+      .eq("id", job.rowId)
+      .select("id");
+    if (error || !data?.length) {
+      notify("Couldn’t keep that job. Try refreshing the page.");
+      return false;
+    }
+  }
+  job.removedKept = true;
+  return true;
 }
 
 // ---------- Trash: ✕ moves a job here; it can be restored or deleted for good ----------
@@ -192,11 +214,18 @@ function renderCard(job, index) {
   // and the card fades back.
   // Not applied: a "Mark Applied" button for applications the extension missed.
   const isApplied = job.status === "applied";
+  // Removed: the extension found the posting was taken down. A red banner like
+  // Applied, faded, with Send to Trash / Keep on hover. Kept: banner stays, not faded.
+  const isRemoved = Boolean(job.removedAt) && !isApplied;
   card.querySelector(".card__applied").hidden = !isApplied;
   card.querySelector(".card__undo").hidden = !isApplied;
+  card.querySelector(".card__removed").hidden = !isRemoved;
+  card.querySelector(".card__removed-actions").hidden = !isRemoved || Boolean(job.removedKept);
   card.classList.toggle("is-applied", isApplied);
+  card.classList.toggle("is-removed", isRemoved);
+  card.classList.toggle("is-kept", isRemoved && Boolean(job.removedKept));
   const mark = card.querySelector(".card__mark");
-  mark.hidden = isApplied;
+  mark.hidden = isApplied || isRemoved;
   mark.setAttribute("aria-label", `Mark ${job.title} as applied`);
 
   const changeStatus = async (button, status) => {
@@ -231,6 +260,24 @@ function renderCard(job, index) {
       ?.querySelector(".card__pin")
       ?.focus();
   });
+  const toTrash = card.querySelector(".card__removed-trash");
+  const keep = card.querySelector(".card__removed-keep");
+  toTrash.setAttribute("aria-label", `Send ${job.title} to the trash`);
+  keep.setAttribute("aria-label", `Keep ${job.title} on your list`);
+  toTrash.addEventListener("click", async () => {
+    card.classList.add("is-leaving");
+    if (!(await setTrashed(job, true))) card.classList.remove("is-leaving");
+    else {
+      renderTrashButton();
+      setTimeout(render, 200);
+    }
+  });
+  keep.addEventListener("click", async () => {
+    keep.disabled = true;
+    if (await keepRemoved(job)) render();
+    else keep.disabled = false;
+  });
+
   const undo = card.querySelector(".card__undo");
   undo.setAttribute("aria-label", `Undo applied for ${job.title}`);
   undo.addEventListener("click", () => changeStatus(undo, "saved"));

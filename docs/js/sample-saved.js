@@ -47,7 +47,8 @@ export const SAMPLE_SAVED_JOBS = [
       "Create visual assets, icon sets, and marketing graphics for Oracle Health's clinical software. Strong typography and layout skills required; motion design experience is a plus.",
     url: "https://www.oracle.com/careers/",
     match: 64,
-    fits: { type: true, field: false, setting: false, pay: true }
+    fits: { type: true, field: false, setting: false, pay: true },
+    removedAt: "2026-12-02T15:00:00Z"
   },
   {
     id: "sample-prairie-ux-research-intern",

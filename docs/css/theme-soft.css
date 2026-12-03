@@ -616,3 +616,26 @@ a.menu__link:hover {
 .card.is-trashed {
   box-shadow: var(--pressed);
 }
+
+/* Removed (red banner): sinks in like Applied until it's kept */
+.card.is-removed:not(.is-kept) {
+  box-shadow: var(--pressed);
+}
+
+.card.is-removed:not(.is-kept):hover {
+  box-shadow: var(--raised);
+}
+
+.card__removed {
+  box-shadow: 0 2px 6px rgba(214, 69, 61, 0.25);
+}
+
+.card__removed-actions button {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised);
+}
+
+.card__removed-actions button:hover {
+  box-shadow: var(--pressed-small);
+}

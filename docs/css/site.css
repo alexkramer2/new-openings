@@ -2721,3 +2721,131 @@ a.menu__link:focus-visible {
   width: 316px;
   height: 212px;
 }
+
+/* ---------- Removed: the posting was taken down ----------
+   A red banner like Applied, and the card fades back. On hover, Send to Trash
+   (top) and Keep show in the middle. Kept cards keep the banner but aren't faded. */
+.card.is-removed {
+  overflow: hidden;
+}
+
+.card__removed {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  background: #d6453d;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.card__removed[hidden],
+.card__removed-actions[hidden] {
+  display: none;
+}
+
+.grid .card.is-removed {
+  padding-top: 32px;
+}
+
+.grid .card.is-removed .match {
+  top: 84px;
+}
+
+.grid .card.is-removed .card__remove {
+  top: 31px;
+}
+
+.card.is-pinned .card__removed {
+  top: 14px;
+}
+
+.grid .card.is-pinned.is-removed {
+  padding-top: 44px;
+}
+
+.grid .card.is-pinned.is-removed .match {
+  top: 96px;
+}
+
+.grid .card.is-pinned.is-removed .card__remove {
+  top: 43px;
+}
+
+/* no Mark Applied on a removed job, so the tack moves into its spot */
+.card.is-removed .card__pin {
+  left: 14px;
+}
+
+.card.is-removed:not(.is-kept) > :not(.card__removed, .card__removed-actions, .card__info-button, .card__people-button, .card__pin, .card__pinned) {
+  opacity: 0.55;
+  transition: opacity 160ms ease;
+}
+
+.card.is-removed:not(.is-kept):hover > :not(.card__removed, .card__removed-actions, .card__info-button, .card__people-button, .card__pin, .card__pinned),
+.card.is-removed:not(.is-kept):focus-within > :not(.card__removed, .card__removed-actions, .card__info-button, .card__people-button, .card__pin, .card__pinned) {
+  opacity: 0.35;
+}
+
+.card.is-removed.is-showing-info > *,
+.card.is-removed.is-showing-info:hover > *,
+.card.is-removed.is-showing-info:focus-within > * {
+  opacity: 1;
+}
+
+.card.is-showing-info .card__removed-actions,
+.card.is-trashed .card__removed-actions {
+  display: none;
+}
+
+/* Send to Trash above Keep, in the middle of the card, only while hovering */
+.card__removed-actions {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.card:hover .card__removed-actions,
+.card__removed-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.card__removed-actions button {
+  padding: 7px 22px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.card__removed-actions button:hover {
+  border-color: var(--pick-line);
+}
+
+.card__removed-actions button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
