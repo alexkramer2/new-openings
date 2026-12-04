@@ -5,6 +5,7 @@
 import { SAMPLE_SAVED_JOBS } from "./sample-saved.js";
 import { supabase, displayName } from "./supabase-client.js";
 import { gmailReady, isConnected, savedToken, connect, findUpdates, lastChecked, threadLink } from "./gmail.js";
+import { extensionGmail, askExtension } from "./extension.js";
 
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
@@ -1257,12 +1258,15 @@ const gmailButton = document.getElementById("gmail-check");
 const gmailStatus = document.getElementById("gmail-status");
 let userEmail = "";
 let checkingGmail = false;
+let extensionStatus = null; // the extension's Gmail status when it's the one checking
+
+const gmailOn = () => gmailReady && (Boolean(extensionStatus?.connected) || isConnected());
 
 // The line at the bottom of the bell's dropdown: a note, or "Check Gmail".
 function renderGmailRow() {
   const note = document.getElementById("notify-note");
-  note.hidden = gmailReady && isConnected();
-  gmailRow.hidden = !(gmailReady && isConnected());
+  note.hidden = gmailOn();
+  gmailRow.hidden = !gmailOn();
   if (!gmailReady) {
     note.textContent = "Replies from companies (calls, interviews) will show up here once Gmail is connected.";
   } else if (!isConnected()) {
@@ -1272,7 +1276,7 @@ function renderGmailRow() {
       " to see replies from companies here (calls, interviews)."
     );
   }
-  const checked = lastChecked();
+  const checked = extensionStatus?.connected ? extensionStatus.checkedAt : lastChecked();
   gmailStatus.textContent = checkingGmail
     ? "Checking your email…"
     : checked
@@ -1291,7 +1295,10 @@ async function checkGmail(token) {
     for (const update of found) {
       const job = update.job;
       const same = job.emailUpdate === update.kind && job.emailThread === update.thread;
-      const better = !job.emailUpdate || update.kind === "interview" || update.at > (job.emailUpdateAt ?? "");
+      // an interview outranks a call; a later email only replaces one of the same kind
+      const rank = { call: 1, interview: 2 };
+      const before = rank[job.emailUpdate] ?? 0;
+      const better = rank[update.kind] > before || (rank[update.kind] === before && update.at > (job.emailUpdateAt ?? ""));
       if (!same && better && (await saveEmailUpdate(job, update))) changed = true;
     }
     if (changed) render();
@@ -1305,8 +1312,26 @@ async function checkGmail(token) {
   renderGmailRow();
 }
 
-// Check Gmail (a click, so Google's pop-up is allowed when the token has run out)
+// Check Gmail now. With the extension connected, the extension checks and the
+// list reloads; otherwise this page checks (a click, so Google's pop-up is
+// allowed when the token has run out).
 gmailButton.addEventListener("click", async () => {
+  if (extensionStatus?.connected) {
+    checkingGmail = true;
+    renderGmailRow();
+    const result = await askExtension("gmail-check", {}, 120000);
+    checkingGmail = false;
+    extensionStatus = (await extensionGmail()) ?? extensionStatus;
+    if (result?.error === "reconnect") gmailStatus.textContent = "Reconnect Gmail in Settings.";
+    else {
+      const all = await loadSaved();
+      savedJobs = all.filter((j) => !j.trashedAt);
+      trashedJobs = all.filter((j) => j.trashedAt);
+      render();
+      renderGmailRow();
+    }
+    return;
+  }
   let token = savedToken();
   if (!token) {
     try {
@@ -1321,7 +1346,9 @@ gmailButton.addEventListener("click", async () => {
 
 // On opening Saved Jobs: check by itself if this browser still has a token and
 // the last check was over an hour ago.
-function autoCheckGmail() {
+async function autoCheckGmail() {
+  extensionStatus = await extensionGmail();
+  if (extensionStatus?.connected) return; // the extension checks every 3 hours by itself
   const token = gmailReady && isConnected() ? savedToken() : null;
   if (token && Date.now() - lastChecked() > 3600000) checkGmail(token);
 }

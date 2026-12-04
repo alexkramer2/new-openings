@@ -6,9 +6,9 @@
     <title>Uploads · New Openings</title>
     <meta name="description" content="Your cover letter, resume and portfolio link." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261215" />
+    <link rel="stylesheet" href="css/site.css?v=20261221" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261215" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261221" />
   </head>
   <body>
     <!-- Logo and name (Figma node 78:311), above the menu and filters -->
@@ -48,6 +48,42 @@
               Write it once. Put a blank wherever the company or job should go, and it fills in for each job.
             </p>
 
+            <!-- Formatting, like a doc: text color, text size, a picture -->
+            <div class="letter__tools" role="toolbar" aria-label="Formatting">
+              <label class="letter__tool letter__tool--color" title="Text color">
+                <span class="letter__color-letter" aria-hidden="true">A</span>
+                <span class="letter__color-bar" id="color-bar" aria-hidden="true"></span>
+                <span class="visually-hidden">Text color</span>
+                <input class="letter__color-input" id="text-color" type="color" value="#000000" />
+              </label>
+              <label class="letter__tool letter__tool--size" title="Text size">
+                <span class="visually-hidden">Text size</span>
+                <select id="text-size">
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="14">14</option>
+                  <option value="16" selected>16</option>
+                  <option value="18">18</option>
+                  <option value="20">20</option>
+                  <option value="24">24</option>
+                  <option value="28">28</option>
+                  <option value="32">32</option>
+                  <option value="36">36</option>
+                  <option value="48">48</option>
+                </select>
+              </label>
+              <label class="letter__tool letter__tool--image" title="Add an image">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <circle cx="9" cy="10" r="1.8" fill="currentColor" />
+                  <path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+                <span>Image</span>
+                <input class="visually-hidden" id="image-input" type="file" accept="image/*" />
+              </label>
+            </div>
+
             <div class="letter__blanks" aria-label="Insert a blank">
               <span class="letter__blanks-label">Insert:</span>
               <button class="letter__blank" type="button" data-blank="[Company]">[Company]</button>
@@ -55,8 +91,16 @@
               <button class="letter__blank" type="button" data-blank="[Date]">[Date]</button>
             </div>
 
-            <label class="visually-hidden" for="letter-text">Your cover letter</label>
-            <textarea class="letter__text" id="letter-text" spellcheck="true"></textarea>
+            <div
+              class="letter__text"
+              id="letter-text"
+              contenteditable="true"
+              role="textbox"
+              aria-multiline="true"
+              aria-label="Your cover letter"
+              spellcheck="true"
+              data-placeholder="Dear [Company] Hiring Team, …"
+            ></div>
 
             <div class="letter__actions">
               <button class="letter__button letter__button--main" id="save-letter" type="button">Save</button>
@@ -149,8 +193,9 @@
       </main>
     </div>
 
+    <script src="js/menu.js?v=20261221"></script>
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/uploads.js?v=20261215"></script>
-    <script type="module" src="js/cover-letter.js?v=20261215"></script>
+    <script type="module" src="js/uploads.js?v=20261221"></script>
+    <script type="module" src="js/cover-letter.js?v=20261221"></script>
   </body>
 </html>

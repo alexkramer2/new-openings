@@ -3,6 +3,7 @@
 //   ?demo – sample profile, no sign-in, nothing is deleted
 import { supabase, displayName } from "./supabase-client.js";
 import { gmailReady, isConnected, connect, disconnect } from "./gmail.js";
+import { extensionGmail, askExtension } from "./extension.js";
 
 const DEMO = new URLSearchParams(location.search).has("demo");
 
@@ -99,38 +100,71 @@ quizButton.addEventListener("click", () => {
 const gmailButton = document.getElementById("gmail-connect");
 const gmailStatus = document.getElementById("gmail-setting-status");
 
-function showGmail() {
+// With the extension installed, the extension connects and checks by itself
+// every 3 hours; without it, this site connects and checks while it's open.
+let viaExtension = null; // the extension's Gmail status, or null
+
+const when = (time) =>
+  new Date(time).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+async function showGmail() {
   if (!gmailReady) {
     gmailButton.disabled = true;
     gmailStatus.textContent = "Gmail isn’t set up on this site yet.";
     return;
   }
+  viaExtension = await extensionGmail();
+  if (viaExtension) {
+    const { connected, checkedAt, needsReconnect } = viaExtension;
+    gmailButton.textContent = !connected ? "Connect Gmail" : needsReconnect ? "Reconnect Gmail" : "Disconnect Gmail";
+    gmailStatus.textContent = !connected
+      ? "The extension will check your email every 3 hours, even when this site is closed."
+      : needsReconnect
+        ? "Google needs you to allow access again."
+        : `Connected. The extension checks every 3 hours${checkedAt ? ` (last checked ${when(checkedAt)})` : ""}.`;
+    return;
+  }
   gmailButton.textContent = isConnected() ? "Disconnect Gmail" : "Connect Gmail";
   gmailStatus.textContent = isConnected()
-    ? "Connected. Saved Jobs checks for replies when you open it (or press Check Gmail under the bell)."
+    ? "Connected. Saved Jobs checks for replies while it’s open. Install the extension to have it check automatically."
     : "";
 }
 
 gmailButton.addEventListener("click", async () => {
-  if (isConnected()) {
-    await disconnect();
-    showGmail();
-    return;
-  }
+  gmailButton.disabled = true;
   try {
-    await connect(user?.email);
-  } catch (error) {
-    if (error.message !== "closed") gmailStatus.textContent = error.message;
-    return;
+    if (viaExtension) {
+      if (viaExtension.connected && !viaExtension.needsReconnect) {
+        await askExtension("gmail-disconnect");
+      } else {
+        gmailStatus.textContent = "Finish in Google’s window…";
+        const result = await askExtension("gmail-connect", {}, 180000);
+        if (result?.error && result.error !== "closed") {
+          gmailStatus.textContent = result.error;
+          return;
+        }
+      }
+    } else if (isConnected()) {
+      await disconnect();
+    } else {
+      try {
+        await connect(user?.email);
+      } catch (error) {
+        if (error.message !== "closed") gmailStatus.textContent = error.message;
+        return;
+      }
+    }
+    await showGmail();
+  } finally {
+    gmailButton.disabled = false;
   }
-  showGmail();
 });
 
 showGmail();
 
 document.getElementById("sign-out").addEventListener("click", async () => {
   if (DEMO) return;
-  await disconnect();
+  await disconnect(); // this site's Gmail access (the extension's stays until you disconnect it)
   await supabase.auth.signOut();
   location.replace("signin.html");
 });
