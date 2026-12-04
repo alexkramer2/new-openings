@@ -464,6 +464,7 @@ const SORTS = {
 };
 
 function render() {
+  renderNotifications();
   document.body.classList.toggle("is-trash-view", inTrash);
   trashBar.hidden = !inTrash;
   if (inTrash) {
@@ -950,6 +951,7 @@ const addInput = document.getElementById("add-job-url");
 const addStatus = document.getElementById("add-job-status");
 
 function showAddPanel(open) {
+  if (open) showNotifications(false);
   addPanel.hidden = !open;
   addButton.setAttribute("aria-expanded", String(open));
   addButton.classList.toggle("is-open", open);
@@ -1081,6 +1083,111 @@ function askExtensionToAdd(url, guess) {
   });
 }
 
+// ---------- Notifications (bell, top right): removed postings now; email replies later ----------
+
+const notifyButton = document.getElementById("notify-button");
+const notifyPanel = document.getElementById("notify-panel");
+const notifyList = document.getElementById("notify-list");
+const notifyCount = document.getElementById("notify-count");
+const SEEN_KEY = "notificationsSeenAt";
+
+function seenAt() {
+  try {
+    return localStorage.getItem(SEEN_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+const shortDate = (iso) =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+// Newest first. Each: { kind, text, at, job }
+function notifications() {
+  return savedJobs
+    .filter((job) => job.removedAt && job.status !== "applied")
+    .map((job) => ({
+      kind: "Removed",
+      text: `${job.title ?? "A saved job"}${job.company ? ` at ${job.company}` : ""} was taken down`,
+      at: job.removedAt,
+      job
+    }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+function renderNotifications() {
+  const items = notifications();
+  const seen = seenAt();
+  const fresh = items.filter((item) => item.at > seen).length;
+  notifyCount.hidden = !fresh;
+  notifyCount.textContent = String(fresh);
+  notifyButton.setAttribute("aria-label", fresh ? `Notifications, ${fresh} new` : "Notifications");
+  document.getElementById("notify-empty").hidden = items.length > 0;
+
+  notifyList.replaceChildren(
+    ...items.map((item) => {
+      const li = document.createElement("li");
+      const button = Object.assign(document.createElement("button"), { type: "button", className: "notify__item" });
+      button.classList.toggle("is-new", item.at > seen);
+      const kind = Object.assign(document.createElement("span"), { className: "notify__kind", textContent: item.kind });
+      const text = Object.assign(document.createElement("span"), { className: "notify__text", textContent: item.text });
+      const when = Object.assign(document.createElement("span"), { className: "notify__when", textContent: shortDate(item.at) });
+      button.append(kind, text, when);
+      button.addEventListener("click", () => showJob(item.job));
+      li.append(button);
+      return li;
+    })
+  );
+}
+
+// Scrolls to the job's card (clearing filters that hide it) and makes it glow.
+function showJob(job) {
+  showNotifications(false);
+  if (inTrash) {
+    inTrash = false;
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  let card = [...grid.querySelectorAll(".card")].find((c) => c.dataset.jobId === (job.id ?? ""));
+  if (!card) {
+    Object.assign(filters, { status: "", setting: "", field: "", location: "", meetsPay: false });
+    saveFilters();
+    syncControls();
+    typeSelect.value = "Any";
+    typeSelect.dispatchEvent(new Event("change")); // clears the Type filter and re-renders
+    render();
+    card = [...grid.querySelectorAll(".card")].find((c) => c.dataset.jobId === (job.id ?? ""));
+  }
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.classList.remove("is-flash");
+  void card.offsetWidth;
+  card.classList.add("is-flash");
+}
+
+function showNotifications(open) {
+  notifyPanel.hidden = !open;
+  notifyButton.setAttribute("aria-expanded", String(open));
+  if (open) {
+    showAddPanel(false);
+    renderNotifications(); // shows what's new with a dot…
+    try {
+      localStorage.setItem(SEEN_KEY, new Date().toISOString()); // …then counts it as seen
+    } catch {}
+    notifyCount.hidden = true;
+  }
+}
+
+notifyButton.addEventListener("click", () => showNotifications(notifyPanel.hidden));
+notifyPanel.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    showNotifications(false);
+    notifyButton.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!notifyPanel.hidden && !event.target.closest(".notify")) showNotifications(false);
+});
+
 // ---------- Card size: three across, each card the same design scaled up to fill the row ----------
 
 // Cards are laid out at 316 × 212 (25 px apart) and zoomed as a whole, so
@@ -1095,9 +1202,11 @@ function fitCards() {
   const scale = width / (columns * 316 + (columns - 1) * 25);
   grid.style.setProperty("--card-columns", columns);
   grid.style.setProperty("--card-scale", scale.toFixed(4));
-  // the "Add +" row ends where the cards end
-  const cardsWidth = scale * (columns * 316 + (columns - 1) * 25);
-  document.getElementById("add-job-row").style.width = `${cardsWidth}px`;
+  // the + and bell buttons (top right) end where the cards end
+  const cardsRight = grid.getBoundingClientRect().left + scale * (columns * 316 + (columns - 1) * 25);
+  const brand = document.querySelector(".brand");
+  const brandRight = brand.getBoundingClientRect().right - parseFloat(getComputedStyle(brand).paddingRight);
+  document.getElementById("brand-actions").style.marginRight = `${Math.max(0, brandRight - cardsRight)}px`;
 }
 const cardSizer = new ResizeObserver(fitCards);
 cardSizer.observe(grid);

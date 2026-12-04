@@ -545,9 +545,39 @@ a.menu__link:hover {
   filter: drop-shadow(-5px -5px 6px rgba(255, 255, 255, 1)) drop-shadow(5px 5px 7px rgba(150, 150, 150, 0.6));
 }
 
-/* Add + button (styled as a filter) and its dropdown */
-.add-job__button.is-open {
+/* + and bell: raised round buttons; pressed in while their dropdown is open */
+.round-button {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised);
+  transition: box-shadow 160ms ease;
+}
+
+.round-button:hover,
+.round-button[aria-expanded="true"] {
+  box-shadow: var(--pressed);
+}
+
+.notify__panel {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: var(--raised);
+}
+
+.notify__item {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised-small);
+  transition: box-shadow 140ms ease;
+}
+
+.notify__item:hover {
   box-shadow: var(--pressed-small);
+}
+
+.notify__note {
+  border-top: 0;
 }
 
 .add-job__panel {

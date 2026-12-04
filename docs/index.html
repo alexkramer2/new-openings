@@ -6,9 +6,9 @@
     <title>Saved Jobs · New Openings</title>
     <meta name="description" content="Jobs you saved from the New Openings Chrome extension." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261213" />
+    <link rel="stylesheet" href="css/site.css?v=20261214" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261213" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261214" />
   </head>
   <body>
     <!-- Logo and name (Figma node 78:311), above the menu and filters -->
@@ -16,6 +16,44 @@
       <a class="brand__link" href="./" aria-label="Employ, go to Saved Jobs">
         <img class="brand__logo" src="assets/employ-logo.svg" width="922" height="115" alt="Employ" />
       </a>
+
+      <!-- Right of the logo: + (add a job by its link) and the notifications bell.
+           js/app.js lines their right edge up with the cards. -->
+      <div class="brand__actions" id="brand-actions">
+        <div class="add-job">
+          <button class="round-button add-job__button" id="add-job-button" type="button" aria-expanded="false" aria-controls="add-job-panel" title="Add a job from a link">
+            <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
+              <path d="M13 4v18M4 13h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <span class="visually-hidden">Add a job from a link</span>
+          </button>
+          <form class="add-job__panel" id="add-job-panel" hidden>
+            <label class="add-job__label" for="add-job-url">Paste the link to a job</label>
+            <div class="add-job__row">
+              <input class="add-job__input" id="add-job-url" type="text" inputmode="url" autocomplete="off" placeholder="https://…" required />
+              <button class="add-job__add" type="submit">Add</button>
+            </div>
+            <p class="add-job__status" id="add-job-status" role="status"></p>
+          </form>
+        </div>
+
+        <div class="notify">
+          <button class="round-button notify__button" id="notify-button" type="button" aria-expanded="false" aria-controls="notify-panel" title="Notifications">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4L6 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span class="visually-hidden">Notifications</span>
+            <span class="round-button__count" id="notify-count" hidden></span>
+          </button>
+          <div class="notify__panel" id="notify-panel" role="region" aria-label="Notifications" hidden>
+            <p class="notify__title">Notifications</p>
+            <ul class="notify__list" id="notify-list"></ul>
+            <p class="notify__empty" id="notify-empty">You’re all caught up.</p>
+            <p class="notify__note">Replies from companies (calls, interviews, offers) will show up here once Gmail is connected.</p>
+          </div>
+        </div>
+      </div>
     </header>
     <div class="page">
       <!-- Left menu (Figma node 49:1163) -->
@@ -95,22 +133,6 @@
           <button class="filter filter--toggle" id="pay-toggle" type="button" aria-pressed="false">Meets My Pay</button>
         </div>
 
-        <div class="add-job-row" id="add-job-row">
-            <!-- Add + : add a job you found somewhere else, by its link (own row, right edge lines up with the cards) -->
-            <div class="add-job">
-              <button class="filter filter--toggle add-job__button" id="add-job-button" type="button" aria-expanded="false" aria-controls="add-job-panel" title="Add a job from a link">
-                Add +
-              </button>
-              <form class="add-job__panel" id="add-job-panel" hidden>
-                <label class="add-job__label" for="add-job-url">Paste the link to a job</label>
-                <div class="add-job__row">
-                  <input class="add-job__input" id="add-job-url" type="text" inputmode="url" autocomplete="off" placeholder="https://…" required />
-                  <button class="add-job__add" type="submit">Add</button>
-                </div>
-                <p class="add-job__status" id="add-job-status" role="status"></p>
-              </form>
-            </div>
-        </div>
 
         <section class="grid" id="job-grid" aria-label="Saved jobs" aria-live="polite"></section>
       </main>
@@ -256,6 +278,6 @@
     </template>
 
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/app.js?v=20261213"></script>
+    <script type="module" src="js/app.js?v=20261214"></script>
   </body>
 </html>

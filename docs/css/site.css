@@ -75,23 +75,67 @@ button {
   padding: 100px 44px 0 41px;
 }
 
-/* "Add +" button: its own row under the filters, ending where the cards end
-   (js/app.js sets the row's width). Same size and look as the filters. */
-.add-job-row {
+/* Round buttons right of the logo: + (add a job by link) and the notifications bell */
+.brand__actions {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 22px;
+  align-items: center;
+  gap: 24px;
+  flex: none;
+}
+
+.round-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.round-button:hover {
+  border-color: var(--pick-line);
+}
+
+.round-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.round-button__count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: #d6453d;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.round-button__count[hidden] {
+  display: none;
+}
+
+.add-job__button svg {
+  transition: transform 160ms ease;
+}
+
+.add-job__button.is-open svg {
+  transform: rotate(45deg);
 }
 
 .add-job {
   position: relative;
   flex: none;
-}
-
-.add-job__button.is-open {
-  border-color: var(--pick-line);
-  background-color: var(--pick-bg);
-  color: var(--text);
 }
 
 .add-job__button:focus-visible,
@@ -2482,8 +2526,7 @@ a.menu__link:focus-visible {
 
 /* trash view: a header replaces the counts and filters */
 .is-trash-view .progress,
-.is-trash-view .filters,
-.is-trash-view .add-job-row {
+.is-trash-view .filters {
   display: none;
 }
 
@@ -2848,4 +2891,136 @@ a.menu__link:focus-visible {
 .card__removed-actions button:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+
+/* ---------- Notifications dropdown (bell, right of +) ---------- */
+.notify {
+  position: relative;
+}
+
+.notify__panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 420px;
+  max-height: min(560px, 70vh);
+  overflow-y: auto;
+  padding: 20px 22px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  animation: about-in 160ms ease-out;
+}
+
+.notify__panel[hidden] {
+  display: none;
+}
+
+.notify__title {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.notify__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notify__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notify__item:hover {
+  border-color: var(--pick-line);
+}
+
+.notify__item:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.notify__kind {
+  grid-row: span 2;
+  align-self: start;
+  margin-top: 1px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fbdcda;
+  color: #b8322a;
+  font-size: 13px;
+}
+
+.notify__text {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.notify__when {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* new since the panel was last opened */
+.notify__item.is-new .notify__text::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: #d6453d;
+  vertical-align: middle;
+}
+
+.notify__empty {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.notify__empty[hidden] {
+  display: none;
+}
+
+.notify__note {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* a card the notification pointed to glows briefly */
+.card.is-flash {
+  animation: new-glow 1.6s ease-out;
+}
+
+@media (max-width: 760px) {
+  .brand__actions {
+    gap: 14px;
+  }
+
+  .round-button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .notify__panel {
+    width: min(340px, calc(100vw - 32px));
+  }
 }
