@@ -17,7 +17,10 @@ export const SAMPLE_SAVED_JOBS = [
     url: "https://careers.garmin.com/",
     match: 83,
     fits: { type: true, field: true, setting: true, pay: true },
-    status: "applied"
+    status: "applied",
+    emailUpdate: "interview",
+    emailUpdateAt: "2026-12-03T16:20:00Z",
+    emailThread: "sample"
   },
   {
     id: "sample-hallmark-ux-intern",
@@ -32,7 +35,11 @@ export const SAMPLE_SAVED_JOBS = [
       "Hallmark's digital team is looking for a summer UX intern to help research, sketch, and test new features for its e-commerce site and apps. You'll work alongside senior designers in Figma and present your project at the end of the summer.",
     url: "https://careers.hallmark.com/",
     match: 91,
-    fits: { type: true, field: true, setting: true, pay: true }
+    fits: { type: true, field: true, setting: true, pay: true },
+    status: "applied",
+    emailUpdate: "call",
+    emailUpdateAt: "2026-12-04T13:05:00Z",
+    emailThread: "sample"
   },
   {
     id: "sample-oracle-visual-designer",

@@ -6,9 +6,9 @@
     <title>Settings · New Openings</title>
     <meta name="description" content="Your profile, job preferences and account." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261214" />
+    <link rel="stylesheet" href="css/site.css?v=20261215" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261214" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261215" />
   </head>
   <body>
     <!-- Logo and name (Figma node 78:311), above the menu and filters -->
@@ -67,6 +67,17 @@
             </p>
           </section>
 
+          <!-- Gmail: replies from companies become yellow banners on Saved Jobs -->
+          <section class="setting" aria-labelledby="gmail-title">
+            <h2 class="setting__title" id="gmail-title">Gmail</h2>
+            <p class="setting__text">
+              Connect Gmail to see when a company you applied to asks for a call or an interview. Your email is read
+              only in this browser; only the kind of update and its date are saved to your account.
+            </p>
+            <button class="setting__button" id="gmail-connect" type="button">Connect Gmail</button>
+            <p class="setting__status" id="gmail-setting-status" role="status"></p>
+          </section>
+
           <!-- Delete account -->
           <section class="setting setting--danger" aria-labelledby="delete-title">
             <h2 class="setting__title" id="delete-title">Delete Account</h2>
@@ -82,6 +93,6 @@
     </div>
 
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/settings.js?v=20261214"></script>
+    <script type="module" src="js/settings.js?v=20261215"></script>
   </body>
 </html>

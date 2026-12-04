@@ -6,9 +6,9 @@
     <title>Saved Jobs · New Openings</title>
     <meta name="description" content="Jobs you saved from the New Openings Chrome extension." />
     <link rel="icon" href="assets/icon32.png" />
-    <link rel="stylesheet" href="css/site.css?v=20261214" />
+    <link rel="stylesheet" href="css/site.css?v=20261215" />
     <!-- Soft UI theme: remove this line to go back to the original look -->
-    <link rel="stylesheet" href="css/theme-soft.css?v=20261214" />
+    <link rel="stylesheet" href="css/theme-soft.css?v=20261215" />
   </head>
   <body>
     <!-- Logo and name (Figma node 78:311), above the menu and filters -->
@@ -50,7 +50,11 @@
             <p class="notify__title">Notifications</p>
             <ul class="notify__list" id="notify-list"></ul>
             <p class="notify__empty" id="notify-empty">You’re all caught up.</p>
-            <p class="notify__note">Replies from companies (calls, interviews, offers) will show up here once Gmail is connected.</p>
+            <p class="notify__note" id="notify-note">Replies from companies (calls, interviews) will show up here once Gmail is connected.</p>
+            <div class="notify__gmail" id="notify-gmail" hidden>
+              <span class="notify__gmail-status" id="gmail-status" role="status"></span>
+              <button class="notify__gmail-button" id="gmail-check" type="button">Check Gmail</button>
+            </div>
           </div>
         </div>
       </div>
@@ -165,6 +169,19 @@
         </div>
         <button class="card__undo" type="button" hidden>Undo</button>
 
+        <!-- Email update (from Gmail): a yellow banner instead of Applied; Open Email shows in the middle on hover -->
+        <div class="card__update" hidden>
+          <svg class="card__update-icon card__update-icon--call" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor" />
+          </svg>
+          <svg class="card__update-icon card__update-icon--interview" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span class="card__update-text"></span>
+        </div>
+        <a class="card__open-email" target="_blank" rel="noopener" hidden>Open Email</a>
+
         <!-- Removed: the posting was taken down. Red banner; Send to Trash / Keep show in the middle on hover -->
         <div class="card__removed" hidden>
           <svg width="11" height="11" viewBox="0 0 8 8" aria-hidden="true">
@@ -278,6 +295,6 @@
     </template>
 
     <script src="vendor/supabase.js"></script>
-    <script type="module" src="js/app.js?v=20261214"></script>
+    <script type="module" src="js/app.js?v=20261215"></script>
   </body>
 </html>

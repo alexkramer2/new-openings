@@ -2,6 +2,7 @@
 // deleting the account.
 //   ?demo – sample profile, no sign-in, nothing is deleted
 import { supabase, displayName } from "./supabase-client.js";
+import { gmailReady, isConnected, connect, disconnect } from "./gmail.js";
 
 const DEMO = new URLSearchParams(location.search).has("demo");
 
@@ -93,8 +94,43 @@ quizButton.addEventListener("click", () => {
   }
 });
 
+// Gmail: Connect opens Google's pop-up; Disconnect forgets it on this browser
+// and tells Google to cancel the access.
+const gmailButton = document.getElementById("gmail-connect");
+const gmailStatus = document.getElementById("gmail-setting-status");
+
+function showGmail() {
+  if (!gmailReady) {
+    gmailButton.disabled = true;
+    gmailStatus.textContent = "Gmail isn’t set up on this site yet.";
+    return;
+  }
+  gmailButton.textContent = isConnected() ? "Disconnect Gmail" : "Connect Gmail";
+  gmailStatus.textContent = isConnected()
+    ? "Connected. Saved Jobs checks for replies when you open it (or press Check Gmail under the bell)."
+    : "";
+}
+
+gmailButton.addEventListener("click", async () => {
+  if (isConnected()) {
+    await disconnect();
+    showGmail();
+    return;
+  }
+  try {
+    await connect(user?.email);
+  } catch (error) {
+    if (error.message !== "closed") gmailStatus.textContent = error.message;
+    return;
+  }
+  showGmail();
+});
+
+showGmail();
+
 document.getElementById("sign-out").addEventListener("click", async () => {
   if (DEMO) return;
+  await disconnect();
   await supabase.auth.signOut();
   location.replace("signin.html");
 });

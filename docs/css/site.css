@@ -3024,3 +3024,127 @@ a.menu__link:focus-visible {
     width: min(340px, calc(100vw - 32px));
   }
 }
+
+/* ---------- Email update (from Gmail): yellow "almost there" banner ----------
+   Replaces the green Applied banner on an applied job when a company has asked
+   for a call or an interview. The card isn't faded; Open Email shows on hover. */
+.card__update {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  background: #f4c430;
+  color: #3b2f00;
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.card__update[hidden],
+.card__update-icon[hidden],
+.card__open-email[hidden] {
+  display: none;
+}
+
+.card.is-pinned .card__update {
+  top: 14px;
+}
+
+.card.is-applied.has-update > :not(.card__open-email),
+.card.is-applied.has-update:hover > :not(.card__open-email),
+.card.is-applied.has-update:focus-within > :not(.card__open-email) {
+  opacity: 1;
+}
+
+.card__open-email {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  padding: 7px 22px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+/* (beats the Applied fade, which would otherwise show it at half strength) */
+.card.is-applied.has-update > .card__open-email {
+  opacity: 0;
+}
+
+.card.is-applied.has-update:hover > .card__open-email,
+.card.is-applied.has-update > .card__open-email:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.card__open-email:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.card.is-showing-info .card__open-email,
+.card.is-trashed .card__open-email {
+  display: none;
+}
+
+/* bell dropdown: yellow pills for email replies, red for removed jobs */
+.notify__kind--yellow {
+  background: #fdf0c2;
+  color: #6b5200;
+}
+
+.notify__gmail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.notify__gmail[hidden],
+.notify__note[hidden] {
+  display: none;
+}
+
+.notify__gmail-status {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.notify__gmail-button {
+  flex: none;
+  padding: 7px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.notify__gmail-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.notify__gmail-button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

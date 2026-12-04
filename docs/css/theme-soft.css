@@ -669,3 +669,25 @@ a.menu__link:hover {
 .card__removed-actions button:hover {
   box-shadow: var(--pressed-small);
 }
+
+/* Email update (yellow banner): raised like a card still to act on */
+.card.is-applied.has-update,
+.card.is-applied.has-update:hover {
+  box-shadow: var(--raised);
+}
+
+.card__update {
+  box-shadow: 0 2px 6px rgba(244, 196, 48, 0.3);
+}
+
+.card__open-email,
+.notify__gmail-button {
+  background: var(--soft-bg);
+  border: 0;
+  box-shadow: var(--raised-small);
+}
+
+.card__open-email:hover,
+.notify__gmail-button:hover:not(:disabled) {
+  box-shadow: var(--pressed-small);
+}

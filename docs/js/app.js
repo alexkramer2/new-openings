@@ -4,6 +4,7 @@
 //   ?demo&empty  – demo with no saved jobs, to see the empty card
 import { SAMPLE_SAVED_JOBS } from "./sample-saved.js";
 import { supabase, displayName } from "./supabase-client.js";
+import { gmailReady, isConnected, savedToken, connect, findUpdates, lastChecked, threadLink } from "./gmail.js";
 
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
@@ -28,8 +29,11 @@ async function loadSaved() {
   const query = (columns) =>
     supabase.from("saved_jobs").select(columns).order("saved_at", { ascending: false });
   let { data, error } = await query(
-    "id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at, removed_at, removed_kept"
+    "id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at, removed_at, removed_kept, email_update, email_update_at, email_thread"
   );
+  if (error) ({ data, error } = await query(
+    "id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at, removed_at, removed_kept"
+  ));
   if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at, trashed_at"));
   if (error) ({ data, error } = await query("id, job, saved_at, status, applied_at, pinned, pinned_at"));
   // Before newer columns exist in the database, load without them.
@@ -49,7 +53,10 @@ async function loadSaved() {
     pinnedAt: row.pinned_at ?? null,
     trashedAt: row.trashed_at ?? null,
     removedAt: row.removed_at ?? null,
-    removedKept: Boolean(row.removed_kept)
+    removedKept: Boolean(row.removed_kept),
+    emailUpdate: row.email_update ?? null,
+    emailUpdateAt: row.email_update_at ?? null,
+    emailThread: row.email_thread ?? null
   }));
 }
 
@@ -98,6 +105,26 @@ async function setStatus(job, status) {
     .eq("id", job.rowId);
   if (error) Object.assign(job, previous);
   return !error;
+}
+
+// Email updates found in Gmail, by kind
+const UPDATE_LABELS = {
+  call: { banner: "Call Requested", pill: "Call", text: (company) => `${company} wants to set up a call` },
+  interview: { banner: "Interview", pill: "Interview", text: (company) => `${company} wants to set up an interview` }
+};
+
+// Saves what Gmail found (only the kind, date and conversation id).
+async function saveEmailUpdate(job, update) {
+  const fields = { emailUpdate: update.kind, emailUpdateAt: update.at, emailThread: update.thread };
+  if (!DEMO && job.rowId) {
+    const { error } = await supabase
+      .from("saved_jobs")
+      .update({ email_update: update.kind, email_update_at: update.at, email_thread: update.thread })
+      .eq("id", job.rowId);
+    if (error) return false;
+  }
+  Object.assign(job, fields);
+  return true;
 }
 
 // Removed posting → "Keep": stays on the list with the red banner, no longer faded.
@@ -223,6 +250,26 @@ function renderCard(job, index) {
   card.querySelector(".card__removed-actions").hidden = !isRemoved || Boolean(job.removedKept);
   card.classList.toggle("is-applied", isApplied);
   card.classList.toggle("is-removed", isRemoved);
+
+  // Email update (from Gmail): a yellow banner instead of the green Applied one,
+  // "almost there". The card isn't faded; hovering shows Open Email.
+  const update = isApplied && UPDATE_LABELS[job.emailUpdate] ? job.emailUpdate : null;
+  card.classList.toggle("has-update", Boolean(update));
+  card.querySelector(".card__update").hidden = !update;
+  if (update) {
+    card.querySelector(".card__applied").hidden = true;
+    card.querySelector(".card__undo").hidden = true;
+    card.querySelector(".card__update-text").textContent = UPDATE_LABELS[update].banner;
+    // (svg elements have no .hidden property, so set the attribute)
+    card.querySelector(".card__update-icon--call").toggleAttribute("hidden", update !== "call");
+    card.querySelector(".card__update-icon--interview").toggleAttribute("hidden", update !== "interview");
+    const open = card.querySelector(".card__open-email");
+    open.hidden = !job.emailThread;
+    if (job.emailThread) open.href = threadLink(job.emailThread);
+    open.setAttribute("aria-label", `Open the email from ${job.company ?? "the company"} in Gmail`);
+  } else {
+    card.querySelector(".card__open-email").hidden = true;
+  }
   card.classList.toggle("is-kept", isRemoved && Boolean(job.removedKept));
   const mark = card.querySelector(".card__mark");
   mark.hidden = isApplied || isRemoved;
@@ -452,6 +499,7 @@ payToggle.addEventListener("click", () => {
   saveFilters();
   syncControls();
   render();
+  autoCheckGmail();
 });
 
 const SORTS = {
@@ -1104,15 +1152,25 @@ const shortDate = (iso) =>
 
 // Newest first. Each: { kind, text, at, job }
 function notifications() {
-  return savedJobs
+  const removed = savedJobs
     .filter((job) => job.removedAt && job.status !== "applied")
     .map((job) => ({
       kind: "Removed",
+      tone: "red",
       text: `${job.title ?? "A saved job"}${job.company ? ` at ${job.company}` : ""} was taken down`,
       at: job.removedAt,
       job
-    }))
-    .sort((a, b) => b.at.localeCompare(a.at));
+    }));
+  const replies = savedJobs
+    .filter((job) => job.status === "applied" && UPDATE_LABELS[job.emailUpdate] && job.emailUpdateAt)
+    .map((job) => ({
+      kind: UPDATE_LABELS[job.emailUpdate].pill,
+      tone: "yellow",
+      text: `${UPDATE_LABELS[job.emailUpdate].text(job.company ?? "A company")} (${job.title ?? "saved job"})`,
+      at: job.emailUpdateAt,
+      job
+    }));
+  return [...removed, ...replies].sort((a, b) => b.at.localeCompare(a.at));
 }
 
 function renderNotifications() {
@@ -1129,7 +1187,10 @@ function renderNotifications() {
       const li = document.createElement("li");
       const button = Object.assign(document.createElement("button"), { type: "button", className: "notify__item" });
       button.classList.toggle("is-new", item.at > seen);
-      const kind = Object.assign(document.createElement("span"), { className: "notify__kind", textContent: item.kind });
+      const kind = Object.assign(document.createElement("span"), {
+        className: `notify__kind notify__kind--${item.tone}`,
+        textContent: item.kind
+      });
       const text = Object.assign(document.createElement("span"), { className: "notify__text", textContent: item.text });
       const when = Object.assign(document.createElement("span"), { className: "notify__when", textContent: shortDate(item.at) });
       button.append(kind, text, when);
@@ -1168,6 +1229,7 @@ function showNotifications(open) {
   notifyPanel.hidden = !open;
   notifyButton.setAttribute("aria-expanded", String(open));
   if (open) {
+    renderGmailRow();
     showAddPanel(false);
     renderNotifications(); // shows what's new with a dot…
     try {
@@ -1187,6 +1249,82 @@ notifyPanel.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   if (!notifyPanel.hidden && !event.target.closest(".notify")) showNotifications(false);
 });
+
+// ---------- Gmail: look for replies from companies you applied to ----------
+
+const gmailRow = document.getElementById("notify-gmail");
+const gmailButton = document.getElementById("gmail-check");
+const gmailStatus = document.getElementById("gmail-status");
+let userEmail = "";
+let checkingGmail = false;
+
+// The line at the bottom of the bell's dropdown: a note, or "Check Gmail".
+function renderGmailRow() {
+  const note = document.getElementById("notify-note");
+  note.hidden = gmailReady && isConnected();
+  gmailRow.hidden = !(gmailReady && isConnected());
+  if (!gmailReady) {
+    note.textContent = "Replies from companies (calls, interviews) will show up here once Gmail is connected.";
+  } else if (!isConnected()) {
+    note.replaceChildren(
+      "Connect Gmail in ",
+      Object.assign(document.createElement("a"), { href: "settings.html", textContent: "Settings" }),
+      " to see replies from companies here (calls, interviews)."
+    );
+  }
+  const checked = lastChecked();
+  gmailStatus.textContent = checkingGmail
+    ? "Checking your email…"
+    : checked
+      ? `Email checked ${new Date(checked).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`
+      : "";
+  gmailButton.disabled = checkingGmail;
+}
+
+async function checkGmail(token) {
+  if (checkingGmail) return;
+  checkingGmail = true;
+  renderGmailRow();
+  try {
+    const found = await findUpdates(savedJobs, token);
+    let changed = false;
+    for (const update of found) {
+      const job = update.job;
+      const same = job.emailUpdate === update.kind && job.emailThread === update.thread;
+      const better = !job.emailUpdate || update.kind === "interview" || update.at > (job.emailUpdateAt ?? "");
+      if (!same && better && (await saveEmailUpdate(job, update))) changed = true;
+    }
+    if (changed) render();
+  } catch (error) {
+    gmailStatus.textContent = error.message === "expired" ? "Press Check Gmail to reconnect." : "Couldn’t check your email. Try again.";
+    checkingGmail = false;
+    gmailButton.disabled = false;
+    return;
+  }
+  checkingGmail = false;
+  renderGmailRow();
+}
+
+// Check Gmail (a click, so Google's pop-up is allowed when the token has run out)
+gmailButton.addEventListener("click", async () => {
+  let token = savedToken();
+  if (!token) {
+    try {
+      token = await connect(userEmail);
+    } catch (error) {
+      if (error.message !== "closed") gmailStatus.textContent = error.message;
+      return;
+    }
+  }
+  checkGmail(token);
+});
+
+// On opening Saved Jobs: check by itself if this browser still has a token and
+// the last check was over an hour ago.
+function autoCheckGmail() {
+  const token = gmailReady && isConnected() ? savedToken() : null;
+  if (token && Date.now() - lastChecked() > 3600000) checkGmail(token);
+}
 
 // ---------- Card size: three across, each card the same design scaled up to fill the row ----------
 
@@ -1226,6 +1364,7 @@ if (!DEMO) {
   } else {
     document.getElementById("account").hidden = false;
     document.getElementById("account-name").textContent = displayName(data.session.user);
+    userEmail = data.session.user.email ?? "";
     document.getElementById("sign-out").addEventListener("click", async () => {
       await supabase.auth.signOut();
       location.replace("signin.html");
