@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "New Openings",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Get notified about new job openings that match what you're looking for.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuQqjFzKoY2czDv5nhsZbKRjU6H80txduEVwDhuABWqpdfkl9JRXs8UOVtPZzlfy/Nd06g8t+hNLdf10Di2ccspahB0aXUS1DJu5V4cTcSc5qkUrlZ7CzOapPfg0GDkeJdXtBzGxkuVlRrsa5JTjqsIcDvqy9xb2E9jeL4scfFuW3Zo8TPesX8eZcDdbKcvza9WwHhl4QbshnyTGKrgLHO1uL25hLkLd5q4sb7q8yfHWTGPjtWt56TjMqKcE8pGUPEQp3OkLX/IZPqsLEW9gZ6HnUGc9EBGQ0bVWLrjENfAzvO2nwVoVXgCvkQYrk2DGSFdwJj4ZqqcicR+HmfmDsUQIDAQAB",
   "action": {
     "default_title": "New Openings",
     "default_popup": "popup/popup.html",
@@ -60,7 +61,8 @@
     "https://photon.komoot.io/*",
     "https://www.themuse.com/api/*",
     "https://api.adzuna.com/*",
-    "https://jsearch.p.rapidapi.com/*"
+    "https://jsearch.p.rapidapi.com/*",
+    "https://gmail.googleapis.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

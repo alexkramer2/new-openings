@@ -23,6 +23,13 @@ const ARC_LENGTH = 2 * Math.PI * 29; // circumference of the match arc (r = 29)
 // Shown in gray when a job site doesn't say.
 const NOT_LISTED = { type: "Type not listed", field: "Field not listed", setting: "Setting not listed", pay: "Pay not listed" };
 
+const NEW_DAYS = 5; // cards posted within this many days get a "New!" tag
+
+// When the opening went up: the posting date, or when the extension found it.
+function addedTime(job) {
+  return new Date(job.postedAt ?? job.foundAt ?? 0).getTime() || 0;
+}
+
 function matchLevel(percent) {
   if (percent > 75) return "is-high";
   if (percent >= 60) return "is-medium";
@@ -47,11 +54,12 @@ function renderCard(job, index, answers) {
     if (isExtension) chrome.runtime.sendMessage({ type: "opened-job", jobId: job.id });
   });
 
-  if (job.source) card.querySelector(".card__source").textContent = `via ${job.source}`;
+  // "New!": posted (or found) in the last 5 days
+  card.querySelector(".tag--new").hidden = Date.now() - addedTime(job) > NEW_DAYS * 86400000;
 
   // Green tags fit the quiz answers; gray ones don't fit or weren't listed.
   const fits = tagFits(job, answers);
-  for (const tag of card.querySelectorAll(".tag")) {
+  for (const tag of card.querySelectorAll(".tag[data-field]")) {
     const field = tag.dataset.field;
     const unknown = job[field] == null;
     tag.classList.toggle("tag--unknown", unknown);
@@ -114,7 +122,7 @@ function renderCard(job, index, answers) {
     );
   });
 
-  setUpMore(card);
+  setUpInfo(card, job);
   return card;
 }
 
@@ -308,6 +316,24 @@ document.getElementById("type-filter").addEventListener("keydown", (event) => {
 });
 syncFilter();
 
+// ---------- Show New: newest first instead of best match ----------
+
+const NEW_KEY = "popupShowNew";
+const showNewButton = document.getElementById("show-new");
+let showNew = false;
+try {
+  showNew = localStorage.getItem(NEW_KEY) === "1"; // remembered between popups
+} catch {}
+showNewButton.setAttribute("aria-pressed", String(showNew));
+showNewButton.addEventListener("click", () => {
+  showNew = !showNew;
+  showNewButton.setAttribute("aria-pressed", String(showNew));
+  try {
+    localStorage.setItem(NEW_KEY, showNew ? "1" : "0");
+  } catch {}
+  renderJobs();
+});
+
 // ---------- Job list ----------
 
 const EMPTY_FOR = {
@@ -330,7 +356,8 @@ async function renderJobs() {
   const jobs = visible
     .filter((job) => typeFilter === "Any" || job.type === typeFilter)
     .map((job) => ({ ...job, match: matchScore(job, answers) }))
-    .sort((a, b) => b.match - a.match) // best matches first; low matches still show, at the bottom
+    // Show New: newest first. Otherwise best matches first; low matches still show, at the bottom.
+    .sort((a, b) => (showNew ? addedTime(b) - addedTime(a) : 0) || b.match - a.match)
     .slice(0, POPUP_LIMIT);
   if (jobs.length === 0) showEmpty();
   else list.replaceChildren(...jobs.map((job, i) => renderCard(job, i, answers)));
@@ -349,22 +376,24 @@ async function init() {
 
 init();
 
-// Description: two lines, with More / Less to read the whole thing.
-// The button only shows when the description is actually cut off.
-function setUpMore(card) {
-  const description = card.querySelector(".card__description");
-  const more = card.querySelector(".card__more");
-  const text = description.textContent.trim();
-  // First guess from the length (about 45 characters fit on a line), then
-  // measure once the card is on screen.
-  more.hidden = text.length <= 90;
-  if (!text) return;
-  more.addEventListener("click", () => {
-    const open = card.classList.toggle("is-expanded");
-    more.textContent = open ? "Less" : "More";
-    more.setAttribute("aria-expanded", String(open));
-  });
-  requestAnimationFrame(() => {
-    if (description.clientHeight) more.hidden = description.scrollHeight <= description.clientHeight + 1;
+// Info: the description is hidden on the card; Info shows it over the card.
+function setUpInfo(card, job) {
+  const button = card.querySelector(".card__info-button");
+  const about = card.querySelector(".card__about");
+  const close = about.querySelector(".card__about-close");
+  const text = (job.description ?? "").trim();
+  button.setAttribute("aria-label", `Show the description for ${job.title}`);
+  card.querySelector(".card__about-title").textContent = job.title ?? "";
+  card.querySelector(".card__about-text").textContent = text || "This job site didn’t include a description.";
+
+  const show = (open) => {
+    about.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    (open ? close : button).focus();
+  };
+  button.addEventListener("click", () => show(true));
+  close.addEventListener("click", () => show(false));
+  about.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") show(false);
   });
 }

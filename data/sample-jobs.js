@@ -3,9 +3,13 @@
 //   experience – uses the same options as quiz question 5
 //   industry   – uses the same options as quiz question 13
 //   flags      – anything that could be a deal-breaker (quiz question 14)
+// how long ago each sample was posted, so "New!" and Show New have something to show
+const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString();
+
 export const SAMPLE_JOBS = [
   {
     id: "sample-garmin-ui-designer-1",
+    postedAt: daysAgo(8),
     title: "UI Designer 1",
     company: "Garmin",
     location: "Olathe, Kansas",
@@ -22,6 +26,7 @@ export const SAMPLE_JOBS = [
   },
   {
     id: "sample-hallmark-ux-intern",
+    postedAt: daysAgo(2),
     title: "UX Design Intern",
     company: "Hallmark",
     location: "Kansas City, Missouri",
@@ -38,6 +43,7 @@ export const SAMPLE_JOBS = [
   },
   {
     id: "sample-cerner-visual-designer",
+    postedAt: daysAgo(12),
     title: "Visual Designer",
     company: "Oracle Health",
     location: "Remote",
@@ -54,6 +60,7 @@ export const SAMPLE_JOBS = [
   },
   {
     id: "sample-ku-web-assistant",
+    postedAt: daysAgo(1),
     title: "Web Content Assistant",
     company: "University of Kansas",
     location: "Lawrence, Kansas",
@@ -70,6 +77,7 @@ export const SAMPLE_JOBS = [
   },
   {
     id: "sample-stmarys-medical-assistant",
+    postedAt: daysAgo(4),
     title: "Medical Assistant",
     company: "Saint Luke's Health System",
     location: "Kansas City, Missouri",

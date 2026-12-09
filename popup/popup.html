@@ -15,9 +15,7 @@
         <h1 class="header__title">New Openings</h1>
         <div class="header__actions">
           <!-- Opens the Saved Jobs website (Figma node 49:1194) -->
-          <a class="header__saved" id="saved-jobs-link" href="../docs/index.html" target="_blank" rel="noopener" aria-label="Open your saved jobs" title="Saved jobs">
-            <img src="../assets/icon-saved-jobs.svg" width="13" height="13" alt="" />
-          </a>
+          <a class="header__saved" id="saved-jobs-link" href="../docs/index.html" target="_blank" rel="noopener" title="Open your saved jobs">My Jobs</a>
           <button class="header__settings" id="settings" type="button" aria-label="Settings" title="Settings">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
@@ -29,10 +27,14 @@
       <img class="header__divider" src="../assets/divider.svg" width="306" height="1" alt="" />
     </header>
 
-    <div class="type-filter" id="type-filter" role="radiogroup" aria-label="Show job type">
-      <button class="type-filter__option" type="button" role="radio" data-type="Full-Time">Full-Time</button>
-      <button class="type-filter__option" type="button" role="radio" data-type="Internship">Internship</button>
-      <button class="type-filter__option" type="button" role="radio" data-type="Any">Any</button>
+    <div class="filters">
+      <div class="type-filter" id="type-filter" role="radiogroup" aria-label="Show job type">
+        <button class="type-filter__option" type="button" role="radio" data-type="Full-Time">Full-Time</button>
+        <button class="type-filter__option" type="button" role="radio" data-type="Internship">Internship</button>
+        <button class="type-filter__option" type="button" role="radio" data-type="Any">Any</button>
+      </div>
+      <!-- on: newest first; off: best match first -->
+      <button class="show-new" id="show-new" type="button" aria-pressed="false">Show New</button>
     </div>
 
     <main class="list" id="job-list" aria-live="polite"></main>
@@ -177,6 +179,7 @@
         </button>
 
         <ul class="card__tags">
+          <li class="tag tag--new" hidden>New!</li>
           <li class="tag" data-field="type"></li>
           <li class="tag" data-field="field"></li>
           <li class="tag" data-field="setting"></li>
@@ -197,9 +200,6 @@
               <img src="../assets/icon-location.svg" width="6" height="7.82812" alt="" />
               <span data-field="location"></span>
             </p>
-            <p class="card__description" data-field="description"></p>
-            <button class="card__more" type="button" aria-expanded="false">More</button>
-            <p class="card__source"></p>
           </div>
 
           <div class="card__side">
@@ -213,8 +213,16 @@
                 <span class="match__word">Match</span>
               </span>
             </div>
-            <button class="card__add" type="button" title="Coming soon">Add to List</button>
+            <button class="card__add" type="button">Add to List</button>
           </div>
+        </div>
+        <button class="card__info-button" type="button" aria-expanded="false">Info</button>
+
+        <!-- Info: the job description, over the card (same as the website) -->
+        <div class="card__about" hidden>
+          <p class="card__about-title"></p>
+          <p class="card__about-text"></p>
+          <button class="card__about-close" type="button">Close</button>
         </div>
       </article>
     </template>

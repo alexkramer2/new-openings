@@ -4,6 +4,7 @@ import { signIn, savePendingJob, SITE_URL, getAccount, syncProfile } from "./lib
 import { recordOpenedJob, markAppliedFromPage } from "./lib/applied.js";
 import { addJobFromLink } from "./lib/job-from-link.js";
 import { checkRemovedJobs } from "./lib/removed-check.js";
+import { checkGmail, connectGmail, disconnectGmail, gmailStatus } from "./lib/gmail.js";
 
 const ALARM = "check-jobs";
 
@@ -19,14 +20,24 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 });
 
 // New jobs first, then whether saved postings have been taken down
-// (one after the other, since both keep counts in the same storage).
+// (one after the other, since both keep counts in the same storage), then Gmail.
 async function checkAll(options) {
   try {
     return await checkForJobs(options);
   } finally {
-    checkRemovedJobs(options).catch(() => {});
+    checkRemovedJobs(options)
+      .catch(() => {})
+      .then(() => checkGmail())
+      .catch(() => {});
   }
 }
+
+const GMAIL = {
+  "gmail-status": () => gmailStatus(),
+  "gmail-connect": () => connectGmail(),
+  "gmail-disconnect": () => disconnectGmail(),
+  "gmail-check": () => checkGmail({ force: true })
+};
 
 chrome.runtime.onStartup.addListener(async () => {
   await updateBadge();
@@ -59,6 +70,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "application-submitted") {
     getAccount().then((account) => account && markAppliedFromPage(message));
     return;
+  }
+  // Gmail on the website's Settings page and bell (sent by lib/site-bridge.js).
+  if (GMAIL[message?.type]) {
+    GMAIL[message.type]().then(sendResponse, (error) => sendResponse({ error: error.message }));
+    return true;
   }
   // "+ Add a job from a link" on the website (sent by lib/site-bridge.js).
   if (message?.type === "add-job-link") {
