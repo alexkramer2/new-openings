@@ -1,4 +1,4 @@
-// Supabase project for New Openings accounts and saved jobs.
+// Supabase project for Employ accounts and saved jobs.
 // Both values are meant to be public: the publishable key only allows what the
 // database's row-level security rules allow (each person sees only their own rows).
 // Never put the secret / service_role key in this file.

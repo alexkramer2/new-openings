@@ -1,4 +1,4 @@
-// Talking to the New Openings extension from the website (through the
+// Talking to the Employ extension from the website (through the
 // extension's lib/site-bridge.js, which runs on this site).
 export const hasExtension = () => document.documentElement.dataset.extension === "installed";
 

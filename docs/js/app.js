@@ -1097,7 +1097,7 @@ addPanel.addEventListener("submit", async (event) => {
   savedJobs.push(job);
   finishAdding(job.id);
   if (reason) notify(`Added from the link. ${reason}`);
-  else if (viaExtension === null) notify("Added from the link. With the New Openings extension, added jobs get their full details and a match %.");
+  else if (viaExtension === null) notify("Added from the link. With the Employ extension, added jobs get their full details and a match %.");
 });
 
 function finishAdding(jobId) {

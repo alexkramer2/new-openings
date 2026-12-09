@@ -173,7 +173,7 @@ document.getElementById("sign-out").addEventListener("click", async () => {
 // go with it (the database deletes them along with the account).
 deleteButton.addEventListener("click", async () => {
   const sure = confirm(
-    "Delete your New Openings account?\n\nThis permanently removes your account and every saved job. It can’t be undone."
+    "Delete your Employ account?\n\nThis permanently removes your account and every saved job. It can’t be undone."
   );
   if (!sure) return;
   if (DEMO) {

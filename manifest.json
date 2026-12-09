@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "New Openings",
-  "version": "0.5.0",
+  "name": "Employ",
+  "version": "0.5.1",
   "description": "Get notified about new job openings that match what you're looking for.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuQqjFzKoY2czDv5nhsZbKRjU6H80txduEVwDhuABWqpdfkl9JRXs8UOVtPZzlfy/Nd06g8t+hNLdf10Di2ccspahB0aXUS1DJu5V4cTcSc5qkUrlZ7CzOapPfg0GDkeJdXtBzGxkuVlRrsa5JTjqsIcDvqy9xb2E9jeL4scfFuW3Zo8TPesX8eZcDdbKcvza9WwHhl4QbshnyTGKrgLHO1uL25hLkLd5q4sb7q8yfHWTGPjtWt56TjMqKcE8pGUPEQp3OkLX/IZPqsLEW9gZ6HnUGc9EBGQ0bVWLrjENfAzvO2nwVoVXgCvkQYrk2DGSFdwJj4ZqqcicR+HmfmDsUQIDAQAB",
   "action": {
-    "default_title": "New Openings",
+    "default_title": "Employ",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

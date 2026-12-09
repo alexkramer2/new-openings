@@ -1,4 +1,4 @@
-# New Openings
+# Employ
 
 A Chrome extension that finds new job openings matching what you're looking for, scores how well each one fits, and shows a red count on its icon when good matches come in.
 
@@ -6,16 +6,16 @@ Made by Alex Kramer for IXD at the University of Kansas.
 
 ## Install it (about 2 minutes)
 
-New Openings isn't on the Chrome Web Store yet, so it installs as a developer extension.
+Employ isn't on the Chrome Web Store yet, so it installs as a developer extension.
 
-1. **Download** `New-Openings.zip` from the [latest release](https://github.com/alexkramer2/new-openings/releases/latest).
-2. **Unzip it.** Double-click the zip and you'll get a `New-Openings` folder. Put it somewhere you'll keep it, like Documents, because Chrome loads the extension from this folder.
+1. **Download** `Employ.zip` from the [latest release](https://github.com/alexkramer2/new-openings/releases/latest).
+2. **Unzip it.** Double-click the zip and you'll get an `Employ` folder. Put it somewhere you'll keep it, like Documents, because Chrome loads the extension from this folder.
 3. In Chrome, go to **chrome://extensions** and turn on **Developer mode** (switch in the top right).
-4. Click **Load unpacked** and choose the `New-Openings` folder.
+4. Click **Load unpacked** and choose the `Employ` folder.
 5. **Take the quiz** that opens in a new tab. It sets what kinds of jobs you're matched with.
-6. **Pin it:** click the puzzle-piece icon in Chrome's toolbar, then the pin next to New Openings. Otherwise you won't see the red count of new jobs.
+6. **Pin it:** click the puzzle-piece icon in Chrome's toolbar, then the pin next to Employ. Otherwise you won't see the red count of new jobs.
 
-Chrome may show a "Disable developer mode extensions" message when it starts. Click the ✕ to keep New Openings running.
+Chrome may show a "Disable developer mode extensions" message when it starts. Click the ✕ to keep Employ running.
 
 ## Using it
 
@@ -26,7 +26,7 @@ Chrome may show a "Disable developer mode extensions" message when it starts. Cl
 
 ## Updating
 
-Download the new zip, replace your `New-Openings` folder with the new one, then press the reload arrow on New Openings in **chrome://extensions**. Your quiz answers and keys are kept.
+Download the new zip, replace your `Employ` folder with the new one, then press the reload arrow on Employ in **chrome://extensions**. Your quiz answers and keys are kept.
 
 ## For developers
 
