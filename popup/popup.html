@@ -37,6 +37,12 @@
       <button class="show-new" id="show-new" type="button" aria-pressed="false">Show New</button>
     </div>
 
+    <!-- Shown when no job site is connected, or none of them is working -->
+    <div class="notice" id="sources-notice" hidden>
+      <p class="notice__text"></p>
+      <button class="notice__button" type="button" data-go="sources">Job Sources</button>
+    </div>
+
     <main class="list" id="job-list" aria-live="polite"></main>
     </section>
 
@@ -95,12 +101,6 @@
         <img class="header__divider" src="../assets/divider.svg" width="306" height="1" alt="" />
       </header>
       <form class="sources" id="sources-form">
-        <div class="source" data-source="muse">
-          <p class="source__name">The Muse</p>
-          <p class="source__hint">Free, no key needed. Checks every 2 hours.</p>
-          <p class="source__status"></p>
-        </div>
-
         <div class="source" data-source="adzuna">
           <p class="source__name">Adzuna</p>
           <p class="source__hint">

@@ -1,5 +1,5 @@
 // Career fields for quiz question 2 (dropdown) and the roles inside each one
-// for question 3. Categories line up with how Adzuna and The Muse group jobs.
+// for question 3. Categories line up with how Adzuna groups jobs.
 export const ANY_ROLE = "Any role in this field";
 export const OTHER_FIELD = "Other";
 

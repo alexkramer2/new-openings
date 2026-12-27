@@ -374,6 +374,41 @@ button {
   text-align: center;
 }
 
+/* Notice above the list when no job site is working */
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 17px 0 19px;
+  padding: 8px 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice__text {
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.notice__button {
+  flex: none;
+  height: 22px;
+  padding: 0 10px;
+  background: var(--pick-bg);
+  border: 0.5px solid var(--pick-line);
+  border-radius: 0;
+  color: var(--text);
+  font-size: 9px;
+}
+
 /* Full-Time / Internship / Any toggle (Figma node 49:776) */
 
 .type-filter {

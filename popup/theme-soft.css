@@ -245,6 +245,27 @@ body {
   box-shadow: var(--pressed);
 }
 
+/* ---------- "No job sites working" notice ---------- */
+
+.notice {
+  margin: 14px 18px 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--raised);
+}
+
+.notice__button {
+  background: var(--soft-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--raised-small);
+}
+
+.notice__button:hover {
+  box-shadow: var(--pressed-small);
+}
+
 /* ---------- Job Sources ---------- */
 
 .sources {

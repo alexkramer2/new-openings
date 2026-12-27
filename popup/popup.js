@@ -9,6 +9,7 @@ import {
   POPUP_LIMIT
 } from "../lib/store.js";
 import { tagFits, matchScore } from "../lib/fit.js";
+import { SOURCES, hasKeys, sourcesProblem } from "../lib/checker.js";
 import { getAccount, saveJob, savedJobIds, setPendingSave, signOut, SITE_URL } from "../lib/account.js";
 
 const isExtension = typeof chrome !== "undefined" && Boolean(chrome.runtime?.id);
@@ -228,7 +229,6 @@ document.getElementById("retake-quiz").addEventListener("click", () => {
 
 // ---------- Job Sources ----------
 
-const LIMITS = { muse: 2500, adzuna: 250, jsearch: 100 }; // matches lib/checker.js
 const form = document.getElementById("sources-form");
 const checkButton = document.getElementById("check-now");
 const checkResult = document.getElementById("check-result");
@@ -248,10 +248,10 @@ async function renderSources() {
     const id = box.dataset.source;
     const s = status[id];
     const line = box.querySelector(".source__status");
-    const used = `${usage[id] ?? 0} of ${LIMITS[id]} checks used this month`;
+    const used = `${usage[id] ?? 0} of ${SOURCES[id].monthlyLimit} checks used this month`;
     if (s?.ok) line.textContent = `Connected · checked ${timeAgo(s.checkedAt)} · ${s.found} found · ${used}`;
     else if (s?.message) line.textContent = `${s.message}${s.checkedAt ? ` · ${used}` : ""}`;
-    else line.textContent = id === "muse" ? "Waiting for the first check" : "Add a key to turn this on";
+    else line.textContent = "Add a key to turn this on";
     line.classList.toggle("is-error", Boolean(s && !s.ok && s.checkedAt));
     line.classList.toggle("is-ok", Boolean(s?.ok));
   }
@@ -261,6 +261,11 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const keys = Object.fromEntries([...form.querySelectorAll("input")].map((i) => [i.name, i.value.trim()]));
   await saveSources({ keys });
+  if (!Object.keys(SOURCES).some((id) => hasKeys(id, keys))) {
+    checkResult.textContent = "Add a key first, then check for openings.";
+    await renderNotice();
+    return;
+  }
   checkButton.disabled = true;
   checkResult.textContent = "Checking…";
   // In the extension the background worker checks; in a plain browser preview
@@ -273,8 +278,21 @@ form.addEventListener("submit", async (event) => {
     ? `Something went wrong: ${result.error}`
     : `${result.added} new ${result.added === 1 ? "opening" : "openings"} found`;
   await renderSources();
+  await renderNotice();
   await renderJobs();
 });
+
+// Above the job list: says so when no new jobs can come in, and links to Job Sources.
+const NOTICE = {
+  "no-keys": "No job sites are connected, so new openings can’t come in. Add a free key to start.",
+  failing: "Your job sites aren’t working right now, so new openings can’t come in."
+};
+async function renderNotice() {
+  const problem = sourcesProblem(await getSources());
+  const notice = document.getElementById("sources-notice");
+  notice.hidden = !problem;
+  notice.querySelector(".notice__text").textContent = NOTICE[problem] ?? "";
+}
 
 // ---------- Full-Time / Internship / Any toggle ----------
 
@@ -368,6 +386,7 @@ async function init() {
   // Already-saved jobs show "Saved ✓" instead of Add to List.
   savedIds = (await getAccount()) ? await savedJobIds() : new Set();
   if (!views.signin.hidden) showView("jobs");
+  await renderNotice();
   const jobs = await renderJobs();
   // Opening the popup counts as seeing these openings, so the badge clears.
   await markSeen(jobs.map((job) => job.id));

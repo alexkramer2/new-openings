@@ -1,4 +1,4 @@
-// Placeholder openings used until the real job APIs (Adzuna, The Muse, JSearch)
+// Placeholder openings used until the real job APIs (Adzuna, JSearch)
 // are connected. The match % is calculated from the quiz answers in lib/fit.js.
 //   experience – uses the same options as quiz question 5
 //   industry   – uses the same options as quiz question 13

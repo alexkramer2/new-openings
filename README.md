@@ -22,7 +22,7 @@ Chrome may show a "Disable developer mode extensions" message when it starts. Cl
 - Click the briefcase icon to see your best matches. Click a job title to open the real posting.
 - Green tags fit your quiz answers, blue tags don't, and gray tags weren't listed by the job site.
 - ⚙ → **Retake Quiz** to change your answers.
-- ⚙ → **Job Sources** to add more job sites. The Muse works right away with no setup. Adzuna (thousands of job boards) and JSearch (LinkedIn and Indeed) each need a free key, with sign-up links on that screen. Your keys stay in your own browser.
+- ⚙ → **Job Sources** to connect job sites. Until you add one, you'll only see sample jobs. Adzuna (thousands of job boards) and JSearch (LinkedIn and Indeed) each need a free key, with sign-up links on that screen. Your keys stay in your own browser.
 
 ## Updating
 
@@ -33,7 +33,7 @@ Download the new zip, replace your `Employ` folder with the new one, then press 
 - `manifest.json`: extension config
 - `popup/`: the dropdown, built from the Figma "New Openings" frame
 - `quiz/`: the start-up quiz (questions in `data/quiz-questions.js`, fields and roles in `data/fields.js`, skills in `data/skills.js`)
-- `background.js` + `lib/checker.js`: hourly checks; The Muse every 2 hr, Adzuna every 4 hr, JSearch every 12 hr, each stopped at a monthly limit so free plans never run out
+- `background.js` + `lib/checker.js`: hourly checks; Adzuna every 4 hr, JSearch every 12 hr, each stopped at a monthly limit so free plans never run out
 - `lib/sources/`: one file per job service; `lib/normalize.js` turns their listings into the card format
 - `lib/fit.js`: tag colors and the match %
 - `lib/places.js`: city search for the location question (Photon / OpenStreetMap, no key)
